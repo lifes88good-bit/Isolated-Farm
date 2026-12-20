@@ -386,6 +386,10 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 #ltrb{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);z-index:6;animation:ltp 1.2s ease-in-out infinite}@keyframes ltp{50%{transform:translateX(-50%) scale(1.06)}}#ltw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#ltw.open{display:flex}#ltc{width:min(380px,92vw);padding:18px;background:#fffdf7;border-radius:18px;border:2px dashed #d8c18a}#ltc small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}#ltc p{margin:8px 0 14px;font-size:15px;line-height:1.45;color:var(--ink)}#ltc .btn{width:100%;justify-content:center;margin-top:6px}
 @media (pointer:coarse){*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}.btn{min-height:40px}.buy{min-height:40px}}
 #mcw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#mcw.open{display:flex}#mcc{width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#mcc h2{margin:0 0 6px;font-size:18px}#mcc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}.mrow b{color:var(--ink)}.mrow.ok b{color:#2f7d32}.mrow.no b{color:var(--warn)}#mcc .btn{width:100%;justify-content:center;margin-top:6px}
+body.dark{color-scheme:dark;--bg:#0f1420;--ink:#efe8d6;--ink2:#c9c0a8;--mut:#8f8b7c;--card:rgba(22,28,42,.9);--sand:#1b2232;--sand2:#2a3349;--line:rgba(225,195,125,.24);--line2:rgba(225,195,125,.12);--acc:#e8b23a;--acc2:#f2c55c;--accbg:rgba(242,197,92,.16);--sh:0 10px 30px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05) inset}
+body.dark .item,body.dark .seg button.on,body.dark .goal,body.dark .rb,body.dark .sum div,body.dark .lease,body.dark .fln,body.dark .fcp,body.dark .ulv,body.dark #xfc textarea,body.dark .mob .btn:not(.primary),body.dark .btn:not(.primary),body.dark .tool,body.dark .mpt{background:#222b40;color:var(--ink);border-color:var(--line)}
+body.dark #setc,body.dark #rbc,body.dark #wxc,body.dark .celc,body.dark #fcc,body.dark #mpc,body.dark #jrc,body.dark #xfc,body.dark #ulc,body.dark #bhc,body.dark #ltc,body.dark #mcc,body.dark .mob #drawer,body.dark #items>.seg:first-child{background:#171e2e}
+body.dark .btn.primary{color:#1a1405}body.dark .buy{background:#e8b23a;color:#1a1405}body.dark .btn:hover,body.dark .mpt:hover{background:#2d3852}
 </style></head><body>
 <div id="ld"><div class="ldc"><div class="ldl">Isolated Farm</div><div class="lds">A little island. A big harvest.</div><div class="ldb"><i></i></div><div class="ldt" id="ldt">Tilling the soil</div></div></div>
 <div id="load"><svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10c-2.5-.5-4-2.5-4-5 2.5.5 4 2.5 4 5zM12 10c2.5-.5 4-2.5 4-5-2.5.5-4 2.5-4 5z"/><path d="M12 16c-2.5-.5-4-2.5-4-5M12 16c2.5-.5 4-2.5 4-5"/></svg><h1>Isolated Farm</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Starting up...</p></div>
@@ -442,6 +446,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
  <button class="btn" id="ctlb"><i class="si" data-i="help"></i><span>Controls</span></button>
  <div id="ctls"><b>PC</b><br>Left-drag: farm plots<br>Right-drag: rotate camera<br>Middle-scroll: zoom<br>Middle-drag or WASD/Arrows: move around the island<br>Keys 1-4: Till, Plant, Water, Harvest<br>5 or Q: Auto<br>R: pause or resume robots<br>Space: dodge during a bird attack<br>H: reset camera<br>F: sell grain<br>C: switch seed<br>Hover a robot to see its name and job<br>Tap supply balloons and crows when they appear<br>Esc: close menus<br><b>Touch</b><br>Tap a robot: name and job<br>One finger: drag across plots to till, plant, water or harvest. Pick the Move tool (6), or start a drag off the farmland, to move the camera<br>Two fingers: pan, pinch to zoom, twist to rotate</div>
  <button class="btn" id="mchkb" style="display:none"><i class="si" data-i="help"></i><span>Mobile Check</span></button>
+ <button class="btn" id="themeb"><i class="si" data-i="star"></i><span id="themet">Theme: Day</span></button>
  <div class="sh">Graphics</div>
  <button class="btn" id="perfb"><i class="si" data-i="bolt"></i><span id="perft">Performance Mode</span></button>
  <button class="btn" id="lagb"><i class="si" data-i="bolt"></i><span id="lagt">Auto Lag Fix: On</span></button>
@@ -531,7 +536,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.10',BILL_T=90;
+const VERSION='26.11',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1134,7 +1139,7 @@ function stepWeather(dt){
  cur.sunC.lerp(tmpC.set(X.sun[0]),k);cur.hemiC.lerp(tmpC.set(X.hc),k);
  if(W.id==='storm'&&cur.flash<.05&&Math.random()<dt*.1)strike();if(boltT>0){boltT-=dt;boltM.material.opacity=Math.max(0,boltT/.25)*(.6+.4*Math.random());if(boltT<=0)boltM.visible=false}
  cur.flash*=Math.max(0,1-dt*5);
- sun.intensity=cur.sunI+cur.flash*.7;sun.color.copy(cur.sunC);hemi.intensity=cur.hemiI+cur.flash*.5;hemi.color.copy(cur.hemiC);scene.fog.density=cur.fog;scene.background.copy(BGC).lerp(STC,cur.dk*.9);scene.fog.color.copy(scene.background);
+ sun.intensity=cur.sunI+cur.flash*.7;sun.color.copy(cur.sunC);hemi.intensity=cur.hemiI+cur.flash*.5;hemi.color.copy(cur.hemiC);scene.fog.density=cur.fog;scene.background.copy(BGC).lerp(STC,cur.dk*.9);nightApply();scene.fog.color.copy(scene.background);
  const wp=Math.round(Math.max(0,W.t/W.dur*100)*2)/2;if(wp!==stepWeather.wp){stepWeather.wp=wp;$('wxbar').style.width=wp+'%'}}
 function nextWx(prev){const bag=[['sunny',3],['rain',2],['mist',1.5],['storm',1],['blizzard',G.lvl.exp>=1?.8:0],['tornado',G.lvl.exp>=2?.6:0]].filter(a=>a[0]!==(prev||W.id)&&a[1]>0);let r=Math.random()*bag.reduce((s,a)=>s+a[1],0);for(const a of bag){r-=a[1];if(r<=0)return a[0]}return 'sunny'}
 function fillQ(){W.q=W.q||[];while(W.q.length<9){const l=W.q.length?W.q[W.q.length-1].id:W.id,id=nextWx(l);W.q.push({id,dur:id==='tornado'?25+Math.random()*15:id==='blizzard'?38+Math.random()*25:45+Math.random()*30})}}
@@ -1952,7 +1957,11 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.10',t:'Cleanup',d:'December 2026',e:[
+const UPD=[{v:'26.11',t:'Night Mode and Angrier Birds',d:'December 2026',e:[
+ {k:'add',i:'star',n:'Night mode',s:'Settings > Theme: Day, Night, or Auto (night from 7pm to 6am). Dark menus, a moonlit island and stars.'},
+ {k:'chg',i:'bolt',n:'Birds event reworked',s:'Bigger flocks hit 3 to 9 robots, one after another. Birds attack with lasers, dives or egg bombs, sometimes in fast volleys. Heat builds faster, the event comes back sooner, and perfect dodges add up to a bonus. Four perfect dodges in a row scare the flock off.'},
+ {k:'chg',i:'swap',n:'Update banner needs one file',s:'The update check no longer needs version.json.'}]},
+{v:'26.10',t:'Cleanup',d:'December 2026',e:[
  {k:'chg',i:'swap',n:'Neighbors removed',s:'The farm visiting preview is gone. The farm stays fully offline.'}]},
 {v:'26.9',t:'Mobile Check and Live Updates',d:'December 2026',e:[
  {k:'add',i:'help',n:'Mobile Check',s:'Phones get a one time device check with Battery saver or Full quality. The screen stays awake, long-press menus are off and buttons are bigger. Low battery turns on Battery saver. Reopen it from Settings.'},
@@ -2208,9 +2217,22 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 /* ===== BIRDS WANT WORK! (event) ===== */
 /* State flow: idle -> warn -> lock -> mini -> resolve -> (lock again | idle). Every state has a hard time limit (bwGuard) so UI never sticks. */
 var BWREADY=false;
+/* ===== Night mode ===== */
+var NT=0,NTT=0;const NSUN=new THREE.Color(0x8fa8e8),NHEMI=new THREE.Color(0x6a7fc4),NBG=new THREE.Color(0x0a1022),NHG=new THREE.Color(0x1a2036),HG0=new THREE.Color(0xd8cfc0);let moonG=null;
+function moonV(n){if(n>0&&!moonG){moonG=new THREE.Group();const st=new Float32Array(900),R=240;for(let i=0;i<300;i++){const u=Math.random()*6.283,y=Math.pow(Math.random(),.7)*.95+.05,r=Math.sqrt(1-y*y);st[i*3]=Math.cos(u)*r*R;st[i*3+1]=y*R;st[i*3+2]=Math.sin(u)*r*R}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(st,3));const pt=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}));pt.frustumCulled=false;moonG.add(pt);moonG.userData.s=pt;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(9,20,14),new THREE.MeshBasicMaterial({color:0xf3efd8,fog:false,transparent:true,depthWrite:false}));m.position.set(-110,120,-150);moonG.add(m);moonG.userData.m=m;scene.add(moonG)}
+ if(moonG){moonG.visible=n>.02;moonG.position.set(cam.position.x,0,cam.position.z);moonG.userData.s.material.opacity=n;moonG.userData.m.material.opacity=n}}
+function nightApply(){NT+=(NTT-NT)*.04;if(Math.abs(NTT-NT)<.002)NT=NTT;const n=NT;if(n<=0){if(moonG)moonG.visible=false;return}
+ sun.intensity*=1-.82*n;sun.color.lerp(NSUN,n);hemi.intensity=hemi.intensity*(1-.45*n)+.14*n;hemi.color.lerp(NHEMI,n);hemi.groundColor.copy(HG0).lerp(NHG,n);scene.background.lerp(NBG,n*.97);moonV(n)}
+function applyTheme(first){let m='day';try{m=localStorage.getItem('farm-theme')||'day'}catch(e){}const h=new Date().getHours(),dk=m==='night'||(m==='auto'&&(h>=19||h<6));NTT=dk?1:0;if(first)NT=NTT;document.body.classList.toggle('dark',dk);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=dk?'#0f1420':'#fffdf8';$('themet').textContent='Theme: '+({day:'Day',night:'Night',auto:'Auto (night 7pm to 6am)'})[m]}
+$('themeb').onclick=()=>{const o=['day','night','auto'];let m='day';try{m=localStorage.getItem('farm-theme')||'day'}catch(e){}m=o[(o.indexOf(m)+1)%3];try{localStorage.setItem('farm-theme',m)}catch(e){}applyTheme()};
+applyTheme(true);setInterval(applyTheme,60000);
+
 /* ===== Live updates ===== */
 var _updShown=false;
-async function chkUpd(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==VERSION&&!_updShown){_updShown=true;$('updb').style.display='flex'}}catch(e){}}
+var _updBase=null;
+async function chkUpd(){try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'}),t=r.headers.get('etag')||r.headers.get('last-modified');if(!t)return;if(_updBase==null)_updBase=t;else if(t!==_updBase&&!_updShown){_updShown=true;$('updb').style.display='flex'}}catch(e){}}
 setInterval(chkUpd,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});setTimeout(chkUpd,8000);
 $('updb').onclick=async()=>{saveNow();try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const rg=await navigator.serviceWorker.getRegistrations();await Promise.all(rg.map(r=>r.update()))}catch(e){}location.reload()};
 /* ===== Mobile check ===== */
@@ -2266,9 +2288,9 @@ function renderBh(){const h=Math.round(BW.s==='idle'?BW.heat:100),st=$('bwhl').t
  $('bhc').innerHTML='<h2>Birds Want Work! <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p class="sub">The birds are fighting the robots taking over the farm.</p>'+
  '<div class="live"><span>'+st+'</span><s><i style="width:'+h+'%"></i></s><span>'+h+'%</span></div>'+
  R('bolt','Bird Heat','Robots at work slowly fill this bar. No robots, no heat. It drains while the birds regroup after an attack.')+
- R('help','Lock-on','When it fills you get a warning, then one bird stares down a single robot with a red laser.')+
+ R('help','Lock-on','When it fills, a whole flock attacks. Each bird picks a different robot and strikes with a laser, a dive or an egg bomb. Later birds come in volleys with almost no warning.')+
  R('route','Dodge minigame','Tap'+(TOUCHD?'':' (or press Space)')+' when the shrinking ring meets the green zone. Perfect takes 0 damage. A Good takes 25 and a Miss takes 55 of 100 HP at first. Every attack makes the next one tougher: faster ring, smaller zones and harder hits, up to Threat MAX.')+
- R('medal','Perfect dodge','Heals that robot 25 HP, pays a feather bounty in cash, and scares the whole flock away.')+
+ R('medal','Perfect dodge','Heals that robot 25 HP and pays a feather bounty. Four perfect dodges in a row scare the flock off, and every perfect dodge adds to a bonus when it leaves.')+
  R('reset','Robot down','At 0 HP a robot tumbles into the void. It drops cash scrap or a 40% rebuild discount. Hurt robots heal slowly, and faster while charging.')+
  R('gear','Good to know','Menus pause the event timers, and it needs at least 2 robots to start.')}
 $('bwrow').onclick=e=>{e.stopPropagation();renderBh();$('bhw').classList.add('open')};
@@ -2300,7 +2322,7 @@ function bwMusicStep(dt){const a=BWM.a;if(!a)return;const g=(BWM.goal&&!BGM.mute
  if(!g&&BWM.v<.02&&!a.paused){a.pause();if(!BWM.goal)a.currentTime=0}
  else if(g&&a.paused&&BW.s!=='idle'){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
 const BW={s:'idle',sub:'',t:0,heat:0,cool:45,rounds:1,rd:0,tg:null,bi:null,ld:2.5,mgD:3,res:null,hit:false,out:0,pd:6,flock:[],bolt:null,ring:null,ln:null,lnP:null,tum:[]};
-const bwHard=()=>Math.min(1,(G.st.bwa|0)/12),bwDm=res=>res==='perfect'?0:res==='good'?25+Math.round(10*bwHard()):55+Math.round(20*bwHard()),BWMAX={warn:26,lock:6,mini:6,resolve:4};
+const bwHard=()=>Math.min(1,(G.st.bwa|0)/12),bwDm=res=>res==='perfect'?0:res==='good'?25+Math.round(15*bwHard()):55+Math.round(25*bwHard()),BWMAX={warn:26,lock:6,mini:6,resolve:4};
 const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#jrw.open,#ld,#load');
 const bwCan=()=>T.done&&robots.length>=2&&BW.cool<=0&&W.id!=='tornado'&&!bwBusy();
 function bwFlockEnsure(n){while(BW.flock.length<n){const c=mkCrow();c.g.scale.setScalar(1.8);c.g.rotation.order='YXZ';BW.flock.push(c)}}
@@ -2314,19 +2336,19 @@ function bwReset(){bwMusic(false);BW.s='idle';BW.sub='';BW.t=0;BW.heat=0;BW.cool
  if(BW.ring)bwLockFx(false);bwHideBirds();for(const q of BW.tum){scene.remove(q.r.g)}BW.tum.length=0;
  $('bwp').classList.remove('open');$('bwm').style.display='none';$('bwi').classList.remove('on');for(const r of robots){r.hp=100;r.fx=null;r.g.rotation.z=0}if(!camAnim)ctl.enabled=true}
 function bwAbort(){bwMusic(false);bwLockFx(false);$('bwp').classList.remove('open');$('bwm').style.display='none';BW.tg=null;BW.bi=null;BW.s='idle';BW.sub='';BW.t=0;BW.heat=0;BW.cool=60;BW.out=3;if(!camAnim)ctl.enabled=true}
-function bwEnd(){bwMusic(false);bwLockFx(false);$('bwm').style.display='none';BW.tg=null;BW.bi=null;BW.s='idle';BW.sub='';BW.t=0;BW.heat=0;BW.cool=75+Math.random()*30;BW.out=3.5;G.st.bwn=(G.st.bwn|0)+1;
+function bwEnd(){if(BW.pf>0){const b=Math.round(BW.pf*Math.max(15,price()*10));G.cash+=b;toast('Flock beaten: '+BW.pf+' perfect dodges, bonus +$'+b);BW.pf=0}bwMusic(false);bwLockFx(false);$('bwm').style.display='none';BW.tg=null;BW.bi=null;BW.s='idle';BW.sub='';BW.t=0;BW.heat=0;BW.cool=(75+Math.random()*30)*(1-.45*bwHard());BW.out=3.5;G.st.bwn=(G.st.bwn|0)+1;
  toast('The flock flies off. Heal damaged robots by charging them.');save()}
-function bwWarn(){bwMusic(true);BW.s='warn';BW.sub='grace';BW.t=0;BW.n0=0;BW.rd=0;BW.rounds=1+Math.min(2,Math.floor(robots.length/6));BW.skip=false;bwSpawnBirds(3+BW.rounds);danger('Birds Want Work!','The flock is gathering. Get ready to dodge.');sfx('bwalert')}
+function bwWarn(){bwMusic(true);BW.s='warn';BW.sub='grace';BW.t=0;BW.n0=0;BW.rd=0;BW.rounds=Math.min(9,3+Math.floor(robots.length/2)+Math.round(bwHard()*3));BW.skip=false;BW.done=[];BW.streak=0;BW.pf=0;bwSpawnBirds(Math.min(8,3+Math.ceil(BW.rounds/2)));danger('Birds Want Work!','The flock is gathering. Get ready to dodge.');sfx('bwalert')}
 function bwShowPoster(){const f=!G.st.bwSeen;G.st.bwSeen=1;BW.pd=f?7:3.2;BW.sub='poster';BW.t=0;$('bwp').classList.add('open');$('bwpt').textContent=f?'Tap to continue':'Tap to skip'}
-function bwPick(){const l=robots.filter(r=>!r.off&&!r.dead&&!r.dying);if(!l.length)return null;const h=l.filter(r=>(r.hp==null?100:r.hp)>0);return h[(Math.random()*h.length)|0]}
-function bwLock(){const r=bwPick();if(!r){bwEnd();return}BW.tg=r;BW.s='lock';BW.sub='';BW.t=0;BW.ld=2+Math.random();BW.hit=false;
- const i=BW.rd%Math.max(1,BW.flock.filter(c=>c.on).length);BW.bi=BW.flock.filter(c=>c.on)[i]||BW.flock[0];bwLockFx(true);sfx('bwalert');
+function bwPick(){const l=robots.filter(r=>!r.off&&!r.dead&&!r.dying);if(!l.length)return null;let h=l.filter(r=>(r.hp==null?100:r.hp)>0);const f=h.filter(r=>!(BW.done||[]).includes(r));if(f.length)h=f;const t=h[(Math.random()*h.length)|0];if(t&&BW.done)BW.done.push(t);return t}
+function bwLock(){const r=bwPick();if(!r){bwEnd();return}BW.tg=r;BW.s='lock';BW.sub='';BW.t=0;{const hh=bwHard(),vol=BW.rd>=2&&Math.random()<.35+.3*hh;BW.ld=vol?.6:(2+Math.random())*(1-.45*hh);BW.atk=['laser','dive','bomb'][(Math.random()*3)|0];if(vol)toast('Volley! Another bird is already diving')}BW.hit=false;
+ const i=BW.rd%Math.max(1,BW.flock.filter(c=>c.on).length);BW.bi=BW.flock.filter(c=>c.on)[i]||BW.flock[0];bwLockFx(true);if(BW.atk!=='laser')BW.ln.visible=false;sfx('bwalert');
  $('bwi').querySelector('small').textContent=BN(r)}
-function bwNext(){const pf=BW.res==='perfect';bwLockFx(false);$('bwm').style.display='none';BW.rd++;BW.tg=null;BW.res=null;if(pf&&BW.rd<BW.rounds){toast('Perfect dodge! The flock is scared off');bwEnd()}else if(BW.rd<BW.rounds&&robots.length>=1)bwLock();else bwEnd()}
-function bwMini(){const hd=bwHard(),na=(G.st.bwa|0)+1;G.st.bwa=na;BW.s='mini';BW.t=0;BW.pw=.22-.09*hd;BW.gw=.5-.16*hd;BW.mgD=(2.4+Math.random()*1.2)*(1-.4*hd);BW.res=null;const r=BW.tg,m=$('bwm');
- m.innerHTML='<b><i class="si" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px">'+ic('bolt')+'</i>Bird '+(BW.rd+1)+' is aiming at '+BN(r)+'</b><div class="mgbar"><i id="bwmb" style="width:100%;transition:none"></i></div>'+
+function bwNext(){const pf=BW.res==='perfect';bwLockFx(false);$('bwm').style.display='none';BW.rd++;BW.tg=null;BW.res=null;BW.streak=pf?(BW.streak|0)+1:0;if(BW.streak>=4&&BW.rd<BW.rounds){toast('Flawless! Four perfect dodges in a row. The flock flees');bwEnd()}else if(BW.rd<BW.rounds&&robots.length>=1)bwLock();else bwEnd()}
+function bwMini(){const hd=bwHard(),na=(G.st.bwa|0)+1;G.st.bwa=na;BW.s='mini';BW.t=0;BW.pw=.22-.09*hd;BW.gw=.5-.16*hd;BW.mgD=(2.4+Math.random()*1.2)*(1-.4*hd)*(BW.atk==='dive'?.78:BW.atk==='bomb'?1.15:1);BW.res=null;const r=BW.tg,m=$('bwm');
+ m.innerHTML='<b><i class="si" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px">'+ic('bolt')+'</i>Bird '+(BW.rd+1)+'/'+BW.rounds+(BW.atk==='dive'?' dives at ':BW.atk==='bomb'?' is bombing ':' is aiming at ')+BN(r)+'</b><div class="mgbar"><i id="bwmb" style="width:100%;transition:none"></i></div>'+
   '<div class="bwz" id="bwz"><div class="bwg" id="bwgg"></div><div class="bwpf" id="bwpg"></div><div class="bwh" id="bwhh"></div><div class="bwc" id="bwc"></div><i class="si bwrb">'+ic(botKind(r)==='plant'?'seedbot':botKind(r)==='heavy'?'heavybot':'robot')+'</i><span class="bwf" id="bwf"></span></div>'+
-  '<button class="btn primary" id="bwb" style="width:100%;margin-top:7px;justify-content:center">DODGE! <small style="opacity:.7;font-weight:500">(Space)</small></button><small style="display:block;margin-top:4px;color:var(--mut);line-height:1.3">Tap when the ring hits the green. Perfect = no damage, bounty, flock flees.</small><small style="display:block;margin-top:3px;color:var(--warn);font-weight:700">'+(hd>=1?'Threat level MAX':'Threat level '+na)+'</small>';
+  '<button class="btn primary" id="bwb" style="width:100%;margin-top:7px;justify-content:center">DODGE! <small style="opacity:.7;font-weight:500">(Space)</small></button><small style="display:block;margin-top:4px;color:var(--mut);line-height:1.3">Tap when the ring hits the green. Perfect = no damage and a bounty.</small><small style="display:block;margin-top:3px;color:var(--warn);font-weight:700">'+(hd>=1?'Threat level MAX':'Threat level '+na)+'</small>';
  /* zone sizes follow the real timing windows: perfect +-0.22s, good +-0.5s */
  const pc=v=>(93*v).toFixed(1)+'%',pw=BW.pw/BW.mgD,gw=BW.gw/BW.mgD;let e=$('bwgg');e.style.width=e.style.height=pc(.3+gw);e=$('bwpg');e.style.width=e.style.height=pc(.3+pw);e=$('bwhh');e.style.width=e.style.height=pc(Math.max(.02,.3-pw));
  m.style.display='block';$('bwz').onpointerdown=e=>{e.preventDefault();e.stopPropagation();bwTap()};$('bwb').onpointerdown=e=>{e.preventDefault();e.stopPropagation();bwTap()}}
@@ -2334,10 +2356,10 @@ function bwTap(){if(BW.s!=='mini'||BW.res)return;const lag=BW.busy?0:Math.min(.1
  if(tt<hit-.9){const z=$('bwz');z.classList.remove('shk');void z.offsetWidth;z.classList.add('shk');return}/* too early: ignored, no penalty */
  try{if(navigator.vibrate)navigator.vibrate(e<=BW.pw?[18,30,18]:12)}catch(x){}
  bwResolve(e<=BW.pw?'perfect':e<=BW.gw?'good':'miss')}
-function bwResolve(res){BW.res=res;BW.s='resolve';BW.t=0;BW.hit=false;BW.bolt.visible=true;BW.bolt.position.copy(BW.bi.g.position);BW.bolt.position.y+=.4;sfx('crow');
+function bwResolve(res){BW.res=res;BW.s='resolve';BW.t=0;BW.hit=false;BW.bolt.visible=BW.atk!=='dive';BW.bolt.material.color.setHex(BW.atk==='bomb'?0xf2ead6:0xff6a4a);BW.bolt.position.copy(BW.bi.g.position);BW.bolt.position.y+=.4;sfx('crow');
  const f=$('bwf');if(f){f.textContent=res==='perfect'?'PERFECT!':res==='good'?'GOOD':'MISS';f.className='bwf show '+res}}
 function bwApply(r,res){const dm=bwDm(res);r.hp=(r.hp==null?100:r.hp)-dm;r.hpT=0;const p=r.g.position;
- if(res==='perfect'){r.fx={k:'roll',t:0};const bo=Math.max(10,Math.round(price()*12));G.cash+=bo;r.hp=Math.min(100,r.hp+25);popupW('Perfect! +$'+bo+' feather bounty',p.x,p.y+1.2,p.z);sfx('pop');burst(p.x,p.z,'spark',10,p.y);G.st.bwp=(G.st.bwp|0)+1}
+ if(res==='perfect'){BW.pf=(BW.pf|0)+1;r.fx={k:'roll',t:0};const bo=Math.max(10,Math.round(price()*12));G.cash+=bo;r.hp=Math.min(100,r.hp+25);popupW('Perfect! +$'+bo+' feather bounty',p.x,p.y+1.2,p.z);sfx('pop');burst(p.x,p.z,'spark',10,p.y);G.st.bwp=(G.st.bwp|0)+1}
  else{r.fx={k:'hit',t:0};popupW((res==='good'?'Glancing hit':'Direct hit')+' -'+dm+' HP',p.x,p.y+1.2,p.z);sfx('bwhit');burst(p.x,p.z,'spark',res==='good'?10:20,p.y);if(res==='miss')burst(p.x,p.z,'clod',6,p.y)}
  if(r.hp<=0){r.hp=0;bwDie(r)}}
 function bwDie(r){const i=robots.indexOf(r);if(i<0)return;const key=r.hv?'heavy':r.type,s=SHOP.find(x=>x.k===key),p=r.g.position;
@@ -2380,7 +2402,7 @@ function bwStep(dt,time){
   setT('bwhl',BW.s==='warn'?'Birds incoming':BW.s==='lock'?'Lock-on':BW.s==='mini'?'Dodge!':BW.s==='resolve'?'Impact':BW.cool>0&&BW.heat<=0?'Regrouping':BW.heat>=100?'Birds ready':'Bird Heat')}
  /* idle: heat builds while robots work */
  if(BW.s==='idle'){
-  if(T.done&&robots.length>0){if(BW.cool>0)BW.cool-=dt;else{let w=0;for(const r of robots)if(r.st==='Working')w++;BW.heat=Math.min(100,BW.heat+Math.min(w,6)*.4*dt)}}
+  if(T.done&&robots.length>0){if(BW.cool>0)BW.cool-=dt;else{let w=0;for(const r of robots)if(r.st==='Working')w++;BW.heat=Math.min(100,BW.heat+Math.min(w,8)*.4*(1+bwHard())*dt)}}
   if(BW.heat>=100&&bwCan())bwWarn();
   return}
  /* active event: pause timers while a menu is open, never while idle */
@@ -2410,7 +2432,8 @@ function bwStep(dt,time){
   if(BW.t>=BW.mgD)bwResolve('miss');return}
  if(BW.s==='resolve'){
   const k=Math.min(1,BW.t/.5),res=BW.res,tgt=BW.bolt.position;
-  if(!BW.hit){tgt.set(bp.x+(rp.x-bp.x)*k,bp.y+.3+(rp.y-bp.y-.3)*k,bp.z+(rp.z-bp.z)*k);
+  if(!BW.hit){if(BW.atk==='bomb')tgt.set(rp.x,rp.y+9*(1-k)+.2,rp.z);else tgt.set(bp.x+(rp.x-bp.x)*k,bp.y+.3+(rp.y-bp.y-.3)*k,bp.z+(rp.z-bp.z)*k);
+   if(BW.atk==='dive'){const q=Math.min(1,dt*10);bp.x+=(rp.x+(res==='perfect'?2.5:0)-bp.x)*q;bp.y+=(rp.y+.8-bp.y)*q;bp.z+=(rp.z-bp.z)*q}
    if(res==='perfect'&&k>.55)tgt.x+=(k-.55)*8;/* bolt whistles past the dodging robot */
    if(BW.t>=.5){BW.hit=true;BW.bolt.visible=false;bwApply(r,res)}}
   if(BW.t>=1.6)bwNext()}
