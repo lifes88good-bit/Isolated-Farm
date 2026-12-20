@@ -3,7 +3,7 @@
 <title>Isolated Farm</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="alternate icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fffdf8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Isolated Farm"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
 <meta name="claude:search" content="Isolated Farm is a 3D tycoon farming game on a floating island. Till, plant, water and harvest wheat, sunflowers, berries, corn and melons, ride changing weather, build a windmill and beehives, hire four-armed robots and finish goals. Warm sunlit look, landscape play on phones, autosaves.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
@@ -384,6 +384,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 #bwrow{cursor:pointer}#bhw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#bhw.open{display:flex}#bhc{width:min(440px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#bhc h2{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:center}#bhc .sub{margin:0 0 10px;font-size:12px;color:var(--ink2)}#bhc .bs{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--ink2);line-height:1.4}#bhc .bs b{display:block;color:var(--ink);font-size:13px}#bhc .bs .si{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--accbg);color:var(--acc)}#bhc .live{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:6px 0}#bhc .live s{flex:1;height:7px;border-radius:4px;background:rgba(140,108,50,.2);overflow:hidden;text-decoration:none}#bhc .live i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--warn))}
 #tut>div:not(.bs){min-width:0;flex:1 1 auto}#tut .bs{flex:none;flex-direction:column;gap:4px;margin-left:4px}#tut .btn{white-space:nowrap;justify-content:center;min-width:78px}
 #ltrb{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);z-index:6;animation:ltp 1.2s ease-in-out infinite}@keyframes ltp{50%{transform:translateX(-50%) scale(1.06)}}#ltw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#ltw.open{display:flex}#ltc{width:min(380px,92vw);padding:18px;background:#fffdf7;border-radius:18px;border:2px dashed #d8c18a}#ltc small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}#ltc p{margin:8px 0 14px;font-size:15px;line-height:1.45;color:var(--ink)}#ltc .btn{width:100%;justify-content:center;margin-top:6px}
+@media (pointer:coarse){*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}.btn{min-height:40px}.buy{min-height:40px}}
+#mcw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#mcw.open{display:flex}#mcc{width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#mcc h2{margin:0 0 6px;font-size:18px}#mcc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}.mrow b{color:var(--ink)}.mrow.ok b{color:#2f7d32}.mrow.no b{color:var(--warn)}#mcc .btn{width:100%;justify-content:center;margin-top:6px}
 </style></head><body>
 <div id="ld"><div class="ldc"><div class="ldl">Isolated Farm</div><div class="lds">A little island. A big harvest.</div><div class="ldb"><i></i></div><div class="ldt" id="ldt">Tilling the soil</div></div></div>
 <div id="load"><svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10c-2.5-.5-4-2.5-4-5 2.5.5 4 2.5 4 5zM12 10c2.5-.5 4-2.5 4-5-2.5.5-4 2.5-4 5z"/><path d="M12 16c-2.5-.5-4-2.5-4-5M12 16c2.5-.5 4-2.5 4-5"/></svg><h1>Isolated Farm</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Starting up...</p></div>
@@ -439,6 +441,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
  <button class="btn" id="srep"><i class="si" data-i="help"></i><span>Replay Tutorial</span></button>
  <button class="btn" id="ctlb"><i class="si" data-i="help"></i><span>Controls</span></button>
  <div id="ctls"><b>PC</b><br>Left-drag: farm plots<br>Right-drag: rotate camera<br>Middle-scroll: zoom<br>Middle-drag or WASD/Arrows: move around the island<br>Keys 1-4: Till, Plant, Water, Harvest<br>5 or Q: Auto<br>R: pause or resume robots<br>Space: dodge during a bird attack<br>H: reset camera<br>F: sell grain<br>C: switch seed<br>Hover a robot to see its name and job<br>Tap supply balloons and crows when they appear<br>Esc: close menus<br><b>Touch</b><br>Tap a robot: name and job<br>One finger: drag across plots to till, plant, water or harvest. Pick the Move tool (6), or start a drag off the farmland, to move the camera<br>Two fingers: pan, pinch to zoom, twist to rotate</div>
+ <button class="btn" id="mchkb" style="display:none"><i class="si" data-i="help"></i><span>Mobile Check</span></button>
  <div class="sh">Graphics</div>
  <button class="btn" id="perfb"><i class="si" data-i="bolt"></i><span id="perft">Performance Mode</span></button>
  <button class="btn" id="lagb"><i class="si" data-i="bolt"></i><span id="lagt">Auto Lag Fix: On</span></button>
@@ -456,6 +459,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 <div id="bhw"><div id="bhc" class="card"></div></div>
 <button class="btn primary" id="ltrb">A bird dropped a letter. Read it</button>
 <div id="ltw"><div id="ltc" class="card"></div></div>
+<button class="btn primary" id="updb" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:40">New version ready. Tap to update</button>
+<div id="mcw"><div id="mcc" class="card"></div></div>
 <div id="tip" class="card"><span></span><div class="pb"><i></i></div></div>
 <div id="rtip" class="card"></div>
 <div id="bwi"><svg viewBox="0 0 48 48"><path d="M24 4L46 42H2z" fill="#f2c230" stroke="#b52c18" stroke-width="4" stroke-linejoin="round"/><path d="M24 17v13" stroke="#b52c18" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.8" fill="#b52c18"/></svg><small>Target</small></div>
@@ -526,7 +531,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.8',BILL_T=90;
+const VERSION='26.10',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1947,7 +1952,12 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.8',t:'Letter Birds and Smoother Music',d:'December 2026',e:[
+const UPD=[{v:'26.10',t:'Cleanup',d:'December 2026',e:[
+ {k:'chg',i:'swap',n:'Neighbors removed',s:'The farm visiting preview is gone. The farm stays fully offline.'}]},
+{v:'26.9',t:'Mobile Check and Live Updates',d:'December 2026',e:[
+ {k:'add',i:'help',n:'Mobile Check',s:'Phones get a one time device check with Battery saver or Full quality. The screen stays awake, long-press menus are off and buttons are bigger. Low battery turns on Battery saver. Reopen it from Settings.'},
+ {k:'add',i:'bolt',n:'Update button',s:'When a new version is published, a banner appears so you can update without waiting.'},]},
+{v:'26.8',t:'Letter Birds and Smoother Music',d:'December 2026',e:[
  {k:'fix',i:'snd',n:'Music lag and freeze on click',s:'Music now streams from files instead of one huge embedded block, so the first click no longer freezes and the song stays smooth during lag.'},
  {k:'fix',i:'bolt',n:'Clicks save later',s:'Saving is grouped so buttons respond instantly.'},
  {k:'add',i:'help',n:'Letter birds',s:'Every few minutes a bird flies over and drops a letter. Read it and choose: disable a robot, pay a seed tax, or ignore the birds. Some letters are gifts.'},
@@ -2198,6 +2208,25 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 /* ===== BIRDS WANT WORK! (event) ===== */
 /* State flow: idle -> warn -> lock -> mini -> resolve -> (lock again | idle). Every state has a hard time limit (bwGuard) so UI never sticks. */
 var BWREADY=false;
+/* ===== Live updates ===== */
+var _updShown=false;
+async function chkUpd(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==VERSION&&!_updShown){_updShown=true;$('updb').style.display='flex'}}catch(e){}}
+setInterval(chkUpd,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});setTimeout(chkUpd,8000);
+$('updb').onclick=async()=>{saveNow();try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const rg=await navigator.serviceWorker.getRegistrations();await Promise.all(rg.map(r=>r.update()))}catch(e){}location.reload()};
+/* ===== Mobile check ===== */
+function mcInfo(){const mn=Math.min(screen.width,screen.height),cores=navigator.hardwareConcurrency||0,mem=navigator.deviceMemory||0;return{dev:mn>=700?'Tablet':'Phone',res:innerWidth+' x '+innerHeight,dpr:(devicePixelRatio||1).toFixed(1),cores:cores||'unknown',mem:mem?mem+' GB':'unknown',st:!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone),land:innerWidth>innerHeight,weak:(cores&&cores<=4)||(mem&&mem<=4),ios:/iPhone|iPad|iPod/.test(navigator.userAgent)}}
+function mcOpen(){const i=mcInfo(),R=(a,b,c)=>'<div class="mrow '+(c||'')+'"><span>'+a+'</span><b>'+b+'</b></div>';
+ $('mcc').innerHTML='<h2>Mobile Check</h2><p>Quick check of your device so the farm runs smooth.</p>'+R('Device',i.dev)+R('Screen',i.res+' @'+i.dpr+'x')+R('Processor cores',i.cores)+R('Memory',i.mem)+R('Landscape',i.land?'Yes':'Rotate your phone',i.land?'ok':'no')+R('Installed as app',i.st?'Yes':'No',i.st?'ok':'no')+
+ '<p>'+(i.weak?'Your device looks light on power. Battery saver is recommended.':'Your device looks strong. Full quality is recommended.')+'</p>'+
+ (i.st?'':'<p>Tip: '+(i.ios?'tap Share, then Add to Home Screen':'open the browser menu, then Install app or Add to Home Screen')+' to play full screen with the farm icon.</p>')+
+ '<button class="btn'+(i.weak?' primary':'')+'" data-q="1">Battery saver (smoother, cooler)</button><button class="btn'+(i.weak?'':' primary')+'" data-q="0">Full quality (sharper)</button><button class="btn" data-q="x">Close</button>';$('mcw').classList.add('open')}
+$('mcw').onclick=e=>{const b=e.target.closest('[data-q]');if(e.target.id!=='mcw'&&!b)return;if(b&&b.dataset.q!=='x'){PERF=b.dataset.q==='1';try{localStorage.setItem('farm-perf',PERF?'1':'0')}catch(x){}applyPerf();toast(PERF?'Battery saver on':'Full quality on')}try{localStorage.setItem('farm-mchk','1')}catch(x){}$('mcw').classList.remove('open')};
+if(MOB){$('mchkb').style.display='';$('mchkb').onclick=()=>{$('setx').click();mcOpen()};
+ try{if(!localStorage.getItem('farm-mchk'))setTimeout(mcOpen,2500)}catch(e){}
+ document.addEventListener('contextmenu',e=>e.preventDefault());
+ addEventListener('pointerdown',function wl(){removeEventListener('pointerdown',wl);if(navigator.wakeLock){const rq=()=>navigator.wakeLock.request('screen').catch(()=>{});rq();document.addEventListener('visibilitychange',()=>{if(!document.hidden)rq()})}},{once:true});
+ if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{if(!b.charging&&b.level<=.2&&!PERF&&!window._bsv){window._bsv=1;PERF=true;applyPerf();toast('Battery low: Battery saver turned on')}};b.addEventListener('levelchange',f);f()}).catch(()=>{})}
+
 /* ===== Letter birds ===== */
 const LTR={t:150+Math.random()*120,bird:null,env:null,cur:null,p:0,land:0,drop:0};
 const ltrHeat=n=>{if(BW.s==='idle'){BW.heat=Math.min(99,BW.heat+n);toast('The birds are angrier: Bird Heat +'+n)}};
@@ -2272,7 +2301,7 @@ function bwMusicStep(dt){const a=BWM.a;if(!a)return;const g=(BWM.goal&&!BGM.mute
  else if(g&&a.paused&&BW.s!=='idle'){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
 const BW={s:'idle',sub:'',t:0,heat:0,cool:45,rounds:1,rd:0,tg:null,bi:null,ld:2.5,mgD:3,res:null,hit:false,out:0,pd:6,flock:[],bolt:null,ring:null,ln:null,lnP:null,tum:[]};
 const bwHard=()=>Math.min(1,(G.st.bwa|0)/12),bwDm=res=>res==='perfect'?0:res==='good'?25+Math.round(10*bwHard()):55+Math.round(20*bwHard()),BWMAX={warn:26,lock:6,mini:6,resolve:4};
-const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#jrw.open,#ld,#load');
+const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#jrw.open,#ld,#load');
 const bwCan=()=>T.done&&robots.length>=2&&BW.cool<=0&&W.id!=='tornado'&&!bwBusy();
 function bwFlockEnsure(n){while(BW.flock.length<n){const c=mkCrow();c.g.scale.setScalar(1.8);c.g.rotation.order='YXZ';BW.flock.push(c)}}
 function bwSpawnBirds(n){bwFlockEnsure(n);for(let i=0;i<BW.flock.length;i++){const c=BW.flock[i];c.on=i<n;c.g.visible=i<n;if(i<n){const a=Math.random()*6.28;c.g.position.set((MXX()+MNX())/2+Math.cos(a)*70,20+Math.random()*6,Math.sin(a)*70);c.g.rotation.set(0,0,0)}}}
