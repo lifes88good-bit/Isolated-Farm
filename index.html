@@ -389,8 +389,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 #stip{position:fixed;pointer-events:none;display:none;padding:9px 12px;font-size:12px;line-height:1.45;width:220px;z-index:7}#stip b{display:block;font-size:13px}#stip span{display:block;margin-top:3px;color:var(--ink2)}
 
 .stats{overflow:hidden}.stat{background:transparent!important;box-shadow:none!important}
-#hud{z-index:12}#more{max-height:calc(100dvh - 140px);overflow-y:auto;z-index:20}
-.mob #more.open{display:grid;grid-template-columns:1fr 1fr;width:min(380px,calc(100vw - 24px))}
+#hud{z-index:1}#more{max-height:calc(100dvh - 140px);overflow-y:auto;z-index:20}
 #dng{left:50%!important;right:auto!important;width:min(540px,94vw)!important;margin-left:calc(min(540px,94vw)/-2)!important;padding:10px 14px!important;border-radius:18px!important;display:flex;align-items:center;gap:12px;overflow:hidden;color:#fff!important;font-size:16px!important;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.3)!important;background:var(--dg,linear-gradient(135deg,#d6452b,#a82a14))!important;z-index:35;transform:translateX(130vw)}
 #dng.show{animation:dgx 4.4s cubic-bezier(.2,.9,.2,1) forwards!important}
 @keyframes dgx{0%{transform:translateX(130vw)}12%{transform:translateX(0)}15%{transform:translateX(-8px)}18%{transform:translateX(0)}88%{transform:translateX(0)}100%{transform:translateX(-130vw)}}
@@ -552,7 +551,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.14',BILL_T=90;
+const VERSION='26.15',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1992,7 +1991,10 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.14',t:'Leaderboard and Farm Visits',d:'December 2026',e:[
+const UPD=[{v:'26.15',t:'Menu and Layout Fixes',d:'December 2026',e:[
+ {k:'fix',i:'swap',n:'Overlapping menus',s:'The shop, weather card, three dot menu and tool buttons no longer overlap or block each other.'},
+ {k:'chg',i:'medal',n:'Farm visits',s:'Visiting a farm now shows their stats only, without the plot map.'}]},
+{v:'26.14',t:'Leaderboard and Farm Visits',d:'December 2026',e:[
  {k:'fix',i:'swap',n:'Top bar',s:'The stats bar at the top left no longer shows odd box corners.'},
  {k:'fix',i:'help',n:'Menu overlap on phones',s:'The three dot menu now sits above the tool buttons and fits the screen.'},
  {k:'add',i:'medal',n:'Usernames and leaderboard',s:'Every player picks a unique username. Open the three dot menu to see the leaderboard (richest, best farm, most drones) and tap a name to visit that farm.'},
@@ -2267,7 +2269,7 @@ const sbGet=()=>{try{return JSON.parse(localStorage.getItem('farm-sb2')||'null')
 async function sbTok(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)return null;const j=await r.json(),a={t:j.access_token,r:j.refresh_token,id:j.user.id,exp:j.expires_at||Date.now()/1000+3000};sbSet(a);return a}
 async function sbAuth(){let a=sbGet();const now=Date.now()/1000;if(a&&a.exp>now+90)return a;if(a&&a.r){const n=await sbTok('token?grant_type=refresh_token',{refresh_token:a.r});if(n)return n}const n=await sbTok('signup',{});if(!n)throw new Error('auth');return n}
 async function sbRest(path,o){o=o||{};const a=await sbAuth(),h={apikey:SB_KEY,Authorization:'Bearer '+a.t,'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;const r=await fetch(SB_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body,keepalive:!!o.ka});if(o.raw)return r;if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json().catch(()=>null)}
-function sbSnap(){const pl=[];for(const p of plots)if(p.active)pl.push([p.gx,p.gz,p.stage|0]);return{cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),rating:rating(),rank:rankNow(),robots:robots.length,islands:(G.lvl.isl|0)+1,plots:pl}}
+function sbSnap(){return{cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),rating:rating(),rank:rankNow(),robots:robots.length,islands:(G.lvl.isl|0)+1}}
 async function sbPublish(ka){if(!G.st.un)return;const a=await sbAuth();await sbRest('farms?uid=eq.'+a.id,{method:'PATCH',body:JSON.stringify(sbSnap()),prefer:'return=minimal',ka})}
 function unOpen(msg){$('unc').innerHTML='<h2>Choose your farmer name</h2><p>Every player needs a unique username. It appears on the leaderboard and cannot be changed later. Use 3 to 16 letters, numbers or underscores.</p><input id="unin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><p id="unmsg" style="color:var(--warn);font-weight:600">'+(msg||'')+'</p><button class="btn primary" id="unok">Start farming</button>';$('unw').classList.add('open');setTimeout(()=>{const i=$('unin');if(i)i.focus()},150)}
 $('unw').onclick=async e=>{if(!e.target.closest('#unok'))return;const v=$('unin').value.trim(),m=$('unmsg'),b=$('unok');if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}b.disabled=true;m.textContent='Checking...';
@@ -2279,16 +2281,15 @@ async function sbInit(){let a;try{a=await sbAuth()}catch(e){if(!G.st.un)unOpen('
 setInterval(()=>{if(G.st.un&&T.done&&!document.hidden)sbPublish().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.st.un)sbPublish(true).catch(()=>{})});
 let LBT='cash';const LBC={cash:['Richest','cash',v=>'$'+Number(v).toLocaleString()],rating:['Best farm','rating',v=>Number(v).toLocaleString()],robots:['Most drones','robots',v=>v]};
-function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un||'?')+'</b>. Tap a farm to visit it.</p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
+function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un||'?')+'</b>. Tap a name to see their farm stats.</p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
 async function lbLoad(){const col=LBC[LBT][1],fm=LBC[LBT][2],L=$('lbl');L.innerHTML='<p>Loading...</p>';
  try{await sbPublish().catch(()=>{});const rows=await sbRest('farms?select=uid,username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50'),a=sbGet();
   L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(a&&a.id===r.uid?' me':'')+'" data-u="'+r.uid+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';
   const me=sbSnap(),rr=await sbRest('farms?select=uid&'+col+'=gt.'+me[col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0)$('lbme').innerHTML='Your position: <b>#'+(tot+1)+'</b>'}
  catch(e){L.innerHTML='<p>Could not load the leaderboard. Check your connection.</p>'}}
-const LB_COL=['#c9a46a','#6b4a2b','#9ccf5a','#5fa83a','#e8b923'];
-async function lbView(uid){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';try{const r=(await sbRest('farms?uid=eq.'+uid+'&select=*'))[0];if(!r)throw 0;const P=r.plots||[];let w=1,h=1;P.forEach(q=>{w=Math.max(w,q[0]+1);h=Math.max(h,q[1]+1)});const s=Math.max(4,Math.min(22,Math.floor(320/Math.max(w,h)))),R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>';
- c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+(P.length?'<svg class="fvm" width="'+w*s+'" height="'+h*s+'" viewBox="0 0 '+w*s+' '+h*s+'">'+P.map(q=>'<rect x="'+q[0]*s+'" y="'+q[1]*s+'" width="'+(s-1)+'" height="'+(s-1)+'" rx="2" fill="'+LB_COL[Math.min(4,q[2]|0)]+'"/>').join('')+'</svg><p style="text-align:center">Brown: dry. Dark: tilled. Green: growing. Gold: ripe.</p>':'<p>This farm has no plots yet.</p>')+
-  R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
+async function lbView(uid){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';
+ try{const r=(await sbRest('farms?uid=eq.'+uid+'&select=*'))[0];if(!r)throw 0;const R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
+  c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
  catch(e){c.innerHTML='<p>Could not load this farm.</p><button class="btn" data-b="1" style="width:100%;justify-content:center">Back</button>'}}
 $('lbw').onclick=e=>{if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}const t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]');if(e.target.closest('[data-b]')){lbOpen();return}
  if(t){LBT=t.dataset.t;lbOpen()}else if(u)lbView(u.dataset.u)};
