@@ -551,7 +551,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.15',BILL_T=90;
+const VERSION='26.16',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1991,7 +1991,10 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.15',t:'Menu and Layout Fixes',d:'December 2026',e:[
+const UPD=[{v:'26.16',t:'Accounts Fixed',d:'December 2026',e:[
+ {k:'fix',i:'help',n:'Username asked again',s:'Your name is now tied to a private recovery code, not to one browser. It no longer disappears, and you can use it on another device.'},
+ {k:'add',i:'medal',n:'Recovery code',s:'You get a recovery code when you pick a name. Show it any time in the leaderboard, and use it with I already have a name on another device.'}]},
+{v:'26.15',t:'Menu and Layout Fixes',d:'December 2026',e:[
  {k:'fix',i:'swap',n:'Overlapping menus',s:'The shop, weather card, three dot menu and tool buttons no longer overlap or block each other.'},
  {k:'chg',i:'medal',n:'Farm visits',s:'Visiting a farm now shows their stats only, without the plot map.'}]},
 {v:'26.14',t:'Leaderboard and Farm Visits',d:'December 2026',e:[
@@ -2265,33 +2268,45 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 var BWREADY=false;
 /* ===== Online: username, leaderboard, farm viewer ===== */
 const SB_URL='https://ltobrnsbyuuhwruvevfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0b2JybnNieXV1aHdydXZldmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODY3NDIsImV4cCI6MjExMzM2Mjc0Mn0.4Oe6l8qAXnoQk94PO0vWAkmD8FMA9aquwqNzGnCNlsQ';
-const sbGet=()=>{try{return JSON.parse(localStorage.getItem('farm-sb2')||'null')}catch(e){return null}},sbSet=a=>{try{localStorage.setItem('farm-sb2',JSON.stringify(a))}catch(e){}},sbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function sbTok(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)return null;const j=await r.json(),a={t:j.access_token,r:j.refresh_token,id:j.user.id,exp:j.expires_at||Date.now()/1000+3000};sbSet(a);return a}
-async function sbAuth(){let a=sbGet();const now=Date.now()/1000;if(a&&a.exp>now+90)return a;if(a&&a.r){const n=await sbTok('token?grant_type=refresh_token',{refresh_token:a.r});if(n)return n}const n=await sbTok('signup',{});if(!n)throw new Error('auth');return n}
-async function sbRest(path,o){o=o||{};const a=await sbAuth(),h={apikey:SB_KEY,Authorization:'Bearer '+a.t,'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;const r=await fetch(SB_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body,keepalive:!!o.ka});if(o.raw)return r;if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json().catch(()=>null)}
-function sbSnap(){return{cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),rating:rating(),rank:rankNow(),robots:robots.length,islands:(G.lvl.isl|0)+1}}
-async function sbPublish(ka){if(!G.st.un)return;const a=await sbAuth();await sbRest('farms?uid=eq.'+a.id,{method:'PATCH',body:JSON.stringify(sbSnap()),prefer:'return=minimal',ka})}
-function unOpen(msg){$('unc').innerHTML='<h2>Choose your farmer name</h2><p>Every player needs a unique username. It appears on the leaderboard and cannot be changed later. Use 3 to 16 letters, numbers or underscores.</p><input id="unin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><p id="unmsg" style="color:var(--warn);font-weight:600">'+(msg||'')+'</p><button class="btn primary" id="unok">Start farming</button>';$('unw').classList.add('open');setTimeout(()=>{const i=$('unin');if(i)i.focus()},150)}
-$('unw').onclick=async e=>{if(!e.target.closest('#unok'))return;const v=$('unin').value.trim(),m=$('unmsg'),b=$('unok');if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}b.disabled=true;m.textContent='Checking...';
- try{const a=await sbAuth();await sbRest('farms',{method:'POST',prefer:'return=minimal',body:JSON.stringify(Object.assign({uid:a.id,username:v},sbSnap()))});G.st.un=v;save();$('unw').classList.remove('open');toast('Welcome, '+v+'!')}
- catch(err){b.disabled=false;m.textContent=err.status===409?'That name is taken. Try another.':'Could not reach the server. Check your connection and try again.'}};
-async function sbInit(){let a;try{a=await sbAuth()}catch(e){if(!G.st.un)unOpen('Could not reach the server. Check your connection and try again.');return}
- try{const r=await sbRest('farms?uid=eq.'+a.id+'&select=username');if(r&&r[0]){if(G.st.un!==r[0].username){G.st.un=r[0].username;save()}}else{G.st.un=null;unOpen()}}catch(e){if(!G.st.un)unOpen('Could not reach the server. Check your connection and try again.')}}
+const sbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function sbHttp(path,o){o=o||{};const h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;const r=await fetch(SB_URL+path,{method:o.method||'GET',headers:h,body:o.body,keepalive:!!o.ka});if(o.raw)return r;if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json().catch(()=>null)}
+const sbRest=(p,o)=>sbHttp('/rest/v1/'+p,o),sbRpc=(f,a,ka)=>sbHttp('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(a),ka});
+const sbSnap=()=>({p_cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),p_rating:rating(),p_rank:rankNow(),p_robots:robots.length,p_islands:(G.lvl.isl|0)+1});
+const sbMir=(u,s)=>{try{localStorage.setItem('farm-user',u);localStorage.setItem('farm-sec',s)}catch(e){}},sbClr=()=>{G.st.un=G.st.sec=null;try{localStorage.removeItem('farm-user');localStorage.removeItem('farm-sec')}catch(e){}};
+function sbSecret(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
+function sbRestore(){if(!G.st.un||!G.st.sec){try{const u=localStorage.getItem('farm-user'),s=localStorage.getItem('farm-sec');if(u&&s){G.st.un=u;G.st.sec=s}}catch(e){}}}
+async function sbPublish(ka){if(!G.st.un||!G.st.sec)return;await sbRpc('farm_update',Object.assign({p_username:G.st.un,p_secret:G.st.sec},sbSnap()),ka)}
+let unMode='new';
+function unOpen(msg){const nw=unMode==='new';$('unc').innerHTML='<h2>'+(nw?'Choose your farmer name':'Welcome back')+'</h2><p>'+(nw?'Every player needs a unique username. It appears on the leaderboard and cannot be changed later. Use 3 to 16 letters, numbers or underscores.':'Enter your farmer name and the recovery code you saved.')+'</p><input id="unin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username">'+(nw?'':'<input id="unsc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Recovery code">')+'<p id="unmsg" style="color:var(--warn);font-weight:600">'+(msg||'')+'</p><button class="btn primary" id="unok">'+(nw?'Start farming':'Log in')+'</button><button class="btn" id="unsw" style="margin-top:8px">'+(nw?'I already have a name on another device':'Create a new name instead')+'</button>';$('unw').classList.add('open');setTimeout(()=>{const i=$('unin');if(i)i.focus()},150)}
+$('unw').onclick=async e=>{
+ if(e.target.closest('#unsw')){unMode=unMode==='new'?'login':'new';unOpen();return}
+ if(e.target.closest('#unfin')){$('unw').classList.remove('open');return}
+ if(e.target.closest('#uncp')){try{navigator.clipboard.writeText(G.st.sec);toast('Recovery code copied')}catch(x){}return}
+ if(!e.target.closest('#unok'))return;const v=$('unin').value.trim(),m=$('unmsg'),b=$('unok');
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}
+ b.disabled=true;m.textContent='Checking...';
+ try{if(unMode==='new'){const sec=sbSecret();await sbRpc('farm_claim',Object.assign({p_username:v,p_secret:sec},sbSnap()));G.st.un=v;G.st.sec=sec;sbMir(v,sec);save();
+   $('unc').innerHTML='<h2>You are in, '+sbEsc(v)+'!</h2><p>Save this recovery code. You need it to use your name on another device or if your save is lost.</p><input readonly value="'+sec+'" onclick="this.select()"><button class="btn" id="uncp">Copy code</button><button class="btn primary" id="unfin" style="margin-top:8px">Continue</button>'}
+  else{const sc=($('unsc').value||'').trim(),n=await sbRpc('farm_login',{p_username:v,p_secret:sc});if(!n){b.disabled=false;m.textContent='Wrong name or recovery code.';return}G.st.un=n;G.st.sec=sc;sbMir(n,sc);save();$('unw').classList.remove('open');toast('Welcome back, '+n+'!');sbPublish().catch(()=>{})}}
+ catch(err){b.disabled=false;m.textContent=err.status===409?'That name is taken. Try another, or log in if it is yours.':'Could not reach the server. Check your connection and try again.'}};
+async function sbInit(){sbRestore();if(G.st.un&&G.st.sec){try{const n=await sbRpc('farm_login',{p_username:G.st.un,p_secret:G.st.sec});if(n){G.st.un=n;sbMir(n,G.st.sec);save();sbPublish().catch(()=>{});return}sbClr();unMode='new';unOpen('Your farmer name was not found. Please choose a name.')}catch(e){}return}unMode='new';unOpen()}
 {let n=0;const w=setInterval(()=>{const l=document.querySelector('#ld,#load');if((l&&l.offsetParent!==null&&getComputedStyle(l).display!=='none')&&++n<60)return;clearInterval(w);sbInit()},500)}
 setInterval(()=>{if(G.st.un&&T.done&&!document.hidden)sbPublish().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.st.un)sbPublish(true).catch(()=>{})});
 let LBT='cash';const LBC={cash:['Richest','cash',v=>'$'+Number(v).toLocaleString()],rating:['Best farm','rating',v=>Number(v).toLocaleString()],robots:['Most drones','robots',v=>v]};
-function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un||'?')+'</b>. Tap a name to see their farm stats.</p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
+function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un)+'</b>. Tap a name to see their farm stats. <a href="#" data-a="1">Show my recovery code</a></p><p id="lbac"></p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
 async function lbLoad(){const col=LBC[LBT][1],fm=LBC[LBT][2],L=$('lbl');L.innerHTML='<p>Loading...</p>';
- try{await sbPublish().catch(()=>{});const rows=await sbRest('farms?select=uid,username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50'),a=sbGet();
-  L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(a&&a.id===r.uid?' me':'')+'" data-u="'+r.uid+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';
-  const me=sbSnap(),rr=await sbRest('farms?select=uid&'+col+'=gt.'+me[col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0)$('lbme').innerHTML='Your position: <b>#'+(tot+1)+'</b>'}
+ try{await sbPublish().catch(()=>{});const rows=await sbRest('farms?select=username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50'),mine=(G.st.un||'').toLowerCase();
+  L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(r.username.toLowerCase()===mine?' me':'')+'" data-u="'+sbEsc(r.username)+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';
+  const me=sbSnap(),rr=await sbRest('farms?select=username&'+col+'=gt.'+me['p_'+col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0)$('lbme').innerHTML='Your position: <b>#'+(tot+1)+'</b>'}
  catch(e){L.innerHTML='<p>Could not load the leaderboard. Check your connection.</p>'}}
-async function lbView(uid){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';
- try{const r=(await sbRest('farms?uid=eq.'+uid+'&select=*'))[0];if(!r)throw 0;const R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
+async function lbView(name){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';
+ try{const r=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&select=username,cash,rating,rank,robots,islands,updated_at'))[0];if(!r)throw 0;const R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
   c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
  catch(e){c.innerHTML='<p>Could not load this farm.</p><button class="btn" data-b="1" style="width:100%;justify-content:center">Back</button>'}}
-$('lbw').onclick=e=>{if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}const t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]');if(e.target.closest('[data-b]')){lbOpen();return}
+$('lbw').onclick=e=>{if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}
+ if(e.target.closest('[data-a]')){e.preventDefault();$('lbac').innerHTML='Recovery code: <b>'+sbEsc(G.st.sec||'')+'</b>';return}
+ const t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]');if(e.target.closest('[data-b]')){lbOpen();return}
  if(t){LBT=t.dataset.t;lbOpen()}else if(u)lbView(u.dataset.u)};
 $('lbb').onclick=()=>{$('more').classList.remove('open');lbOpen()};
 
