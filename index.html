@@ -387,6 +387,22 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 @media (pointer:coarse){*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}.btn{min-height:40px}.buy{min-height:40px}}
 #mcw{position:fixed;inset:0;background:rgba(255,250,238,.75);display:none;align-items:center;justify-content:center;z-index:30}#mcw.open{display:flex}#mcc{width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#mcc h2{margin:0 0 6px;font-size:18px}#mcc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}.mrow b{color:var(--ink)}.mrow.ok b{color:#2f7d32}.mrow.no b{color:var(--warn)}#mcc .btn{width:100%;justify-content:center;margin-top:6px}
 #stip{position:fixed;pointer-events:none;display:none;padding:9px 12px;font-size:12px;line-height:1.45;width:220px;z-index:7}#stip b{display:block;font-size:13px}#stip span{display:block;margin-top:3px;color:var(--ink2)}
+
+.stats{overflow:hidden}.stat{background:transparent!important;box-shadow:none!important}
+#hud{z-index:12}#more{max-height:calc(100dvh - 140px);overflow-y:auto;z-index:20}
+.mob #more.open{display:grid;grid-template-columns:1fr 1fr;width:min(380px,calc(100vw - 24px))}
+#dng{left:50%!important;right:auto!important;width:min(540px,94vw)!important;margin-left:calc(min(540px,94vw)/-2)!important;padding:10px 14px!important;border-radius:18px!important;display:flex;align-items:center;gap:12px;overflow:hidden;color:#fff!important;font-size:16px!important;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.3)!important;background:var(--dg,linear-gradient(135deg,#d6452b,#a82a14))!important;z-index:35;transform:translateX(130vw)}
+#dng.show{animation:dgx 4.4s cubic-bezier(.2,.9,.2,1) forwards!important}
+@keyframes dgx{0%{transform:translateX(130vw)}12%{transform:translateX(0)}15%{transform:translateX(-8px)}18%{transform:translateX(0)}88%{transform:translateX(0)}100%{transform:translateX(-130vw)}}
+#dng .dgi{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;animation:dgp 1s infinite}
+@keyframes dgp{50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,255,255,.15)}}
+#dng .dgi .si{width:24px;height:24px;color:#fff}#dng .dgt b{display:block;font-size:16px}#dng .dgt small{display:block;font-size:12px;font-weight:600;opacity:.95;margin-top:1px}
+#dng .dgb{position:absolute;left:0;bottom:0;height:4px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;animation:dgb 4.4s linear forwards}@keyframes dgb{to{transform:scaleX(0)}}
+#unw,#lbw{position:fixed;inset:0;background:rgba(255,250,238,.82);display:none;align-items:center;justify-content:center;z-index:30}#unw{z-index:60}#unw.open,#lbw.open{display:flex}
+#unc,#lbc{width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#unc h2,#lbc h2{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:center}#unc p,#lbc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}
+#unc input{width:100%;box-sizing:border-box;height:42px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px;margin:6px 0}#unc .btn{width:100%;justify-content:center}
+.lbr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:12px;background:#fff;margin-top:6px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}.lbr.me{border-color:var(--acc2);background:#fff6df}.lbn{width:28px;font-weight:800;color:var(--acc)}.lbu{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fvm{display:block;margin:8px auto;max-width:100%;border-radius:10px;background:#efe4c8}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}
 </style></head><body>
 <div id="ld"><div class="ldc"><div class="ldl">Isolated Farm</div><div class="lds">A little island. A big harvest.</div><div class="ldb"><i></i></div><div class="ldt" id="ldt">Tilling the soil</div></div></div>
 <div id="load"><svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10c-2.5-.5-4-2.5-4-5 2.5.5 4 2.5 4 5zM12 10c2.5-.5 4-2.5 4-5-2.5.5-4 2.5-4 5z"/><path d="M12 16c-2.5-.5-4-2.5-4-5M12 16c2.5-.5 4-2.5 4-5"/></svg><h1>Isolated Farm</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Starting up...</p></div>
@@ -408,6 +424,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
   <button class="btn sq" id="moreb" title="Menu"><b style="letter-spacing:1px">&#8226;&#8226;&#8226;</b></button>
   <div id="more" class="card">
    <button class="btn" id="feedb" style="display:none"><i class="si" data-i="grain"></i><span id="feedt">Feed</span></button>
+   <button class="btn sq" id="lbb" title="Leaderboard"><i class="si" data-i="medal"></i></button>
    <button class="btn sq" id="islb" title="Visit islands" style="display:none"><i class="si" data-i="expand"></i></button>
    <button class="btn sq" id="fcb" title="Factory" style="display:none"><i class="si" data-i="tower"></i></button>
    <button class="btn sq" id="wmapb" title="World map"><i class="si" data-i="route"></i></button>
@@ -462,6 +479,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 <div id="ltw"><div id="ltc" class="card"></div></div>
 <button class="btn primary" id="updb" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:40">New version ready. Tap to update</button>
 <div id="mcw"><div id="mcc" class="card"></div></div>
+<div id="unw"><div id="unc" class="card"></div></div>
+<div id="lbw"><div id="lbc" class="card"></div></div>
 <div id="stip" class="card"></div>
 <div id="tip" class="card"><span></span><div class="pb"><i></i></div></div>
 <div id="rtip" class="card"></div>
@@ -533,7 +552,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.13',BILL_T=90;
+const VERSION='26.14',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1206,7 +1225,10 @@ function stepBlizzard(dt){if(W.id!=='blizzard'||!T.done){bzMsg=0;return}
  if(!bzMsg){bzMsg=1;toast('Blizzard frost is setting crops back. A Storm Shield helps.')}}
 function WXDMG(){return;for(const r of robots)if(!r.brk&&!r.off&&Math.random()<.02){r.brk=1;r.bt=Math.max(8,40-8*G.lvl.service);if(r.tg){r.tg.claim=null;r.tg=null}danger('Robot damaged',BN(r)+' was hit by the weather')}}
 const fcN=()=>G.lvl.exp<1||G.lvl.sat?9:G.lvl.radar?5:G.lvl.baro?2:0,vZ=new THREE.Vector3();let dgT=0,isleI=0;
-function danger(t,sub){const e=$('dng');e.innerHTML='<i class="si" style="width:26px;height:26px;vertical-align:-6px;margin-right:8px">'+ic('bolt')+'</i>'+t+(sub?'<small>'+sub+'</small>':'');e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(dgT);dgT=setTimeout(()=>e.classList.remove('show'),3500);sfx('crow')}
+function danger(t,sub){const e=$('dng'),x=(t+' '+(sub||'')).toLowerCase();
+ const kind=/bird|flock|crow/.test(x)?['linear-gradient(135deg,#7a4fd0,#4b2a9a)','help']:/frost|blizzard|snow|cold/.test(x)?['linear-gradient(135deg,#2f8fd0,#1d5f9a)','snow']:/storm|tornado|lightning|drought|locust|blight|void|lost/.test(x)?['linear-gradient(135deg,#d6452b,#a82a14)','bolt']:/bill|overdue|lease/.test(x)?['linear-gradient(135deg,#8a5d2b,#5e3d16)','cash']:['linear-gradient(135deg,#e8a317,#c27a08)','bolt'];
+ e.style.setProperty('--dg',kind[0]);e.innerHTML='<div class="dgi"><i class="si">'+ic(kind[1])+'</i></div><div class="dgt"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><s class="dgb"></s>';
+ e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(dgT);dgT=setTimeout(()=>e.classList.remove('show'),4400);sfx('crow')}
 function focusIsl(k){isleI=k;zoomGoal=0;vC.copy(cam.position).sub(ctl.target);camAnim={t:0,sd:vC.length(),sdir:vC.clone().normalize(),st:ctl.target.clone(),et:new THREE.Vector3(isx(k),0,0),ed:ZOOM[k?2+G.lvl['s'+k]:G.lvl.exp]*(innerHeight<520?1.3:1)};ctl.enabled=false;manual=true;toast(k?'Island '+(k+1):'Home island')}
 $('islb').onclick=()=>focusIsl((isleI+1)%(1+G.lvl.isl));
 const stc=[];{const m=M(0x59616f,{transparent:true,opacity:0,depthWrite:false});for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(2+Math.random()*1.6,0),m);o.position.set(j*2.4-5,Math.random()*1.2,Math.random()*2-1);o.scale.y=.55;g.add(o)}g.userData.a=i/9*6.283;g.visible=false;g.scale.setScalar(1.7);scene.add(g);stc.push(g)}stc.m=m}
@@ -1970,7 +1992,12 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.13',t:'Removed Night Mode, Small Improvements',d:'December 2026',e:[
+const UPD=[{v:'26.14',t:'Leaderboard and Farm Visits',d:'December 2026',e:[
+ {k:'fix',i:'swap',n:'Top bar',s:'The stats bar at the top left no longer shows odd box corners.'},
+ {k:'fix',i:'help',n:'Menu overlap on phones',s:'The three dot menu now sits above the tool buttons and fits the screen.'},
+ {k:'add',i:'medal',n:'Usernames and leaderboard',s:'Every player picks a unique username. Open the three dot menu to see the leaderboard (richest, best farm, most drones) and tap a name to visit that farm.'},
+ {k:'chg',i:'bolt',n:'Better warning banner',s:'Warnings now slide in as a colored card with an icon and a timer bar.'}]},
+{v:'26.13',t:'Removed Night Mode, Small Improvements',d:'December 2026',e:[
  {k:'chg',i:'swap',n:'Night mode removed',s:'The game always uses the day look again.'},
  {k:'add',i:'help',n:'Tap tips on phones',s:'Tap a windmill, silo, hive or other structure to see what it does.'},
  {k:'add',i:'bolt',n:'Bird warning',s:'You get a heads up when the birds are getting restless, before they attack.'},
@@ -2234,6 +2261,39 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 /* ===== BIRDS WANT WORK! (event) ===== */
 /* State flow: idle -> warn -> lock -> mini -> resolve -> (lock again | idle). Every state has a hard time limit (bwGuard) so UI never sticks. */
 var BWREADY=false;
+/* ===== Online: username, leaderboard, farm viewer ===== */
+const SB_URL='https://ltobrnsbyuuhwruvevfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0b2JybnNieXV1aHdydXZldmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODY3NDIsImV4cCI6MjExMzM2Mjc0Mn0.4Oe6l8qAXnoQk94PO0vWAkmD8FMA9aquwqNzGnCNlsQ';
+const sbGet=()=>{try{return JSON.parse(localStorage.getItem('farm-sb2')||'null')}catch(e){return null}},sbSet=a=>{try{localStorage.setItem('farm-sb2',JSON.stringify(a))}catch(e){}},sbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function sbTok(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)return null;const j=await r.json(),a={t:j.access_token,r:j.refresh_token,id:j.user.id,exp:j.expires_at||Date.now()/1000+3000};sbSet(a);return a}
+async function sbAuth(){let a=sbGet();const now=Date.now()/1000;if(a&&a.exp>now+90)return a;if(a&&a.r){const n=await sbTok('token?grant_type=refresh_token',{refresh_token:a.r});if(n)return n}const n=await sbTok('signup',{});if(!n)throw new Error('auth');return n}
+async function sbRest(path,o){o=o||{};const a=await sbAuth(),h={apikey:SB_KEY,Authorization:'Bearer '+a.t,'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;const r=await fetch(SB_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body,keepalive:!!o.ka});if(o.raw)return r;if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json().catch(()=>null)}
+function sbSnap(){const pl=[];for(const p of plots)if(p.active)pl.push([p.gx,p.gz,p.stage|0]);return{cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),rating:rating(),rank:rankNow(),robots:robots.length,islands:(G.lvl.isl|0)+1,plots:pl}}
+async function sbPublish(ka){if(!G.st.un)return;const a=await sbAuth();await sbRest('farms?uid=eq.'+a.id,{method:'PATCH',body:JSON.stringify(sbSnap()),prefer:'return=minimal',ka})}
+function unOpen(msg){$('unc').innerHTML='<h2>Choose your farmer name</h2><p>Every player needs a unique username. It appears on the leaderboard and cannot be changed later. Use 3 to 16 letters, numbers or underscores.</p><input id="unin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><p id="unmsg" style="color:var(--warn);font-weight:600">'+(msg||'')+'</p><button class="btn primary" id="unok">Start farming</button>';$('unw').classList.add('open');setTimeout(()=>{const i=$('unin');if(i)i.focus()},150)}
+$('unw').onclick=async e=>{if(!e.target.closest('#unok'))return;const v=$('unin').value.trim(),m=$('unmsg'),b=$('unok');if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){m.textContent='Use 3 to 16 letters, numbers or underscores.';return}b.disabled=true;m.textContent='Checking...';
+ try{const a=await sbAuth();await sbRest('farms',{method:'POST',prefer:'return=minimal',body:JSON.stringify(Object.assign({uid:a.id,username:v},sbSnap()))});G.st.un=v;save();$('unw').classList.remove('open');toast('Welcome, '+v+'!')}
+ catch(err){b.disabled=false;m.textContent=err.status===409?'That name is taken. Try another.':'Could not reach the server. Check your connection and try again.'}};
+async function sbInit(){let a;try{a=await sbAuth()}catch(e){if(!G.st.un)unOpen('Could not reach the server. Check your connection and try again.');return}
+ try{const r=await sbRest('farms?uid=eq.'+a.id+'&select=username');if(r&&r[0]){if(G.st.un!==r[0].username){G.st.un=r[0].username;save()}}else{G.st.un=null;unOpen()}}catch(e){if(!G.st.un)unOpen('Could not reach the server. Check your connection and try again.')}}
+{let n=0;const w=setInterval(()=>{const l=document.querySelector('#ld,#load');if((l&&l.offsetParent!==null&&getComputedStyle(l).display!=='none')&&++n<60)return;clearInterval(w);sbInit()},500)}
+setInterval(()=>{if(G.st.un&&T.done&&!document.hidden)sbPublish().catch(()=>{})},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.st.un)sbPublish(true).catch(()=>{})});
+let LBT='cash';const LBC={cash:['Richest','cash',v=>'$'+Number(v).toLocaleString()],rating:['Best farm','rating',v=>Number(v).toLocaleString()],robots:['Most drones','robots',v=>v]};
+function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un||'?')+'</b>. Tap a farm to visit it.</p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
+async function lbLoad(){const col=LBC[LBT][1],fm=LBC[LBT][2],L=$('lbl');L.innerHTML='<p>Loading...</p>';
+ try{await sbPublish().catch(()=>{});const rows=await sbRest('farms?select=uid,username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50'),a=sbGet();
+  L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(a&&a.id===r.uid?' me':'')+'" data-u="'+r.uid+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';
+  const me=sbSnap(),rr=await sbRest('farms?select=uid&'+col+'=gt.'+me[col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0)$('lbme').innerHTML='Your position: <b>#'+(tot+1)+'</b>'}
+ catch(e){L.innerHTML='<p>Could not load the leaderboard. Check your connection.</p>'}}
+const LB_COL=['#c9a46a','#6b4a2b','#9ccf5a','#5fa83a','#e8b923'];
+async function lbView(uid){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';try{const r=(await sbRest('farms?uid=eq.'+uid+'&select=*'))[0];if(!r)throw 0;const P=r.plots||[];let w=1,h=1;P.forEach(q=>{w=Math.max(w,q[0]+1);h=Math.max(h,q[1]+1)});const s=Math.max(4,Math.min(22,Math.floor(320/Math.max(w,h)))),R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>';
+ c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+(P.length?'<svg class="fvm" width="'+w*s+'" height="'+h*s+'" viewBox="0 0 '+w*s+' '+h*s+'">'+P.map(q=>'<rect x="'+q[0]*s+'" y="'+q[1]*s+'" width="'+(s-1)+'" height="'+(s-1)+'" rx="2" fill="'+LB_COL[Math.min(4,q[2]|0)]+'"/>').join('')+'</svg><p style="text-align:center">Brown: dry. Dark: tilled. Green: growing. Gold: ripe.</p>':'<p>This farm has no plots yet.</p>')+
+  R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
+ catch(e){c.innerHTML='<p>Could not load this farm.</p><button class="btn" data-b="1" style="width:100%;justify-content:center">Back</button>'}}
+$('lbw').onclick=e=>{if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}const t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]');if(e.target.closest('[data-b]')){lbOpen();return}
+ if(t){LBT=t.dataset.t;lbOpen()}else if(u)lbView(u.dataset.u)};
+$('lbb').onclick=()=>{$('more').classList.remove('open');lbOpen()};
+
 /* ===== structure hover tips ===== */
 let _sT=0,_sK=null;
 function strAt(e){const n=performance.now();if(n-_sT<70)return _sK;_sT=n;_sK=null;const r=ren.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);
@@ -2340,7 +2400,7 @@ function bwMusicStep(dt){const a=BWM.a;if(!a)return;const g=(BWM.goal&&!BGM.mute
  else if(g&&a.paused&&BW.s!=='idle'){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
 const BW={s:'idle',sub:'',t:0,heat:0,cool:45,rounds:1,rd:0,tg:null,bi:null,ld:2.5,mgD:3,res:null,hit:false,out:0,pd:6,flock:[],bolt:null,ring:null,ln:null,lnP:null,tum:[]};
 const bwHard=()=>Math.min(1,(G.st.bwa|0)/12),bwDm=res=>res==='perfect'?0:res==='good'?25+Math.round(15*bwHard()):55+Math.round(25*bwHard()),BWMAX={warn:26,lock:6,mini:6,resolve:4};
-const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#jrw.open,#ld,#load');
+const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#unw.open,#lbw.open,#jrw.open,#ld,#load');
 const bwCan=()=>T.done&&robots.length>=2&&BW.cool<=0&&W.id!=='tornado'&&!bwBusy();
 function bwFlockEnsure(n){while(BW.flock.length<n){const c=mkCrow();c.g.scale.setScalar(1.8);c.g.rotation.order='YXZ';BW.flock.push(c)}}
 function bwSpawnBirds(n){bwFlockEnsure(n);for(let i=0;i<BW.flock.length;i++){const c=BW.flock[i];c.on=i<n;c.g.visible=i<n;if(i<n){const a=Math.random()*6.28;c.g.position.set((MXX()+MNX())/2+Math.cos(a)*70,20+Math.random()*6,Math.sin(a)*70);c.g.rotation.set(0,0,0)}}}
