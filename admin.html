@@ -30,7 +30,7 @@ function draw(){$('st').textContent=R.length+' report'+(R.length===1?'':'s');$('
  '<div class="msg">'+esc(r.message)+'</div><div class="h"><span>'+esc(r.username||'anonymous')+' | v'+esc(r.game_version||'?')+' | '+esc(r.frequency||'')+'</span></div>'+
  '<details><summary>Details</summary><pre>'+esc(fmt(r))+'</pre>'+(r.has_shot?'<button data-a="shot">Show screenshot</button><div class="shot"></div>':'')+'</details>'+
  '<div class="row"><button data-a="copy" class="p">Copy report</button><button data-a="'+(r.status==='fixed'?'reopen':'fix')+'">'+(r.status==='fixed'?'Reopen':'Mark fixed')+'</button><button data-a="del">Delete</button></div></div>'}).join('')||'<p>No reports here.</p>'}
-async function load(){try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');return}
+async function load(){try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');pw='';return}
  $('login').style.display='none';$('app').style.display='';R=j.reports;draw()}catch(e){$('err').textContent='Could not reach the server.'}}
 $('go').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('adm',pw);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('adm');pw='';location.reload()};
