@@ -558,7 +558,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.18',BILL_T=90;
+const VERSION='26.19',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1960,7 +1960,7 @@ function tutHighlights(time){
 
 /* ===== SETTINGS, SAVE / LOAD ===== */
 const KEY='isolated-farm-v20',OLD=['isolated-farm-v19','isolated-farm-v18','isolated-farm-v17','isolated-farm-v16','isolated-farm-v15','isolated-farm-v14','isolated-farm-v13','isolated-farm-v12','isolated-farm-v11','isolated-farm-v10','isolated-farm-v9','isolated-farm-v8','isolated-farm-v7','isolated-farm-v6','isolated-farm-v5','isolated-farm-v4'];let resetArmed=0;
-var _sv=0;function save(){if(window.__noSave||_sv)return;_sv=setTimeout(()=>{_sv=0;saveNow()},700)}
+var _sv=0;function save(){if(window.__noSave||_sv)return;_sv=setTimeout(()=>{_sv=0;if(window.requestIdleCallback)requestIdleCallback(()=>saveNow(),{timeout:2500});else saveNow()},3500)}
 function saveNow(){if(window.__noSave)return;G.st.ts=Date.now();G.st.ir=+(window.__ir||0).toFixed(2);try{localStorage.setItem(KEY,JSON.stringify({c:G.cash,g:G.grain,l:G.lvl,md:G.mode,rp:G.rp,cr:G.crop,ms:G.ms,st:G.st,gd:G.gd,fp:G.fp,fl:G.fl,pm:G.pm,il:G.il,ip:G.ip,w:Math.round((G.water||0)*10)/10,t:[T.step,T.done?1:0],as:$('as').checked,m:muted,ow:Math.round(G.owed),rb:G.rb,cs:G.cos,rd:{harv:robots.filter(r=>botKind(r)==='harv').map(r=>(r.off&&!r.offT)?1:0),plant:robots.filter(r=>botKind(r)==='plant').map(r=>(r.off&&!r.offT)?1:0),heavy:robots.filter(r=>botKind(r)==='heavy').map(r=>(r.off&&!r.offT)?1:0)},fd:G.feed,bt:+G.bt.toFixed(1),v:20,p:plots.map(p=>p.active?[p.stage,+p.growth.toFixed(3),p.crop,p.regrow,p.prev||'',p.rich?1:0,p.gold?1:0]:0)}))}catch(e){}}
 const BASE=Math.floor((ISW-4)/2),ix=(gx,gz)=>(gz+BASE)*GW+gx+BASE;
 function resetPlot(p){p.stage=0;p.growth=0;p.crop='wheat';p.regrow=0;p.hz=false;p.pol=0;p.prev='';p.rot=0;p.rich=0;p.gold=0;p.crow=null;p.tc=-1;p.zk=-1;p.rst=0;p.sq=0;p.sv=0;p.bl=0;p.inf=0;p.fire=0}
@@ -1999,7 +1999,10 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.18',t:'Better Bug Reports',d:'December 2026',e:[
+const UPD=[{v:'26.19',t:'Calmer Farm Killers',d:'December 2026',e:[
+ {k:'chg',i:'bolt',n:'Farm Killers are much rarer',s:'Infection Risk now fills slowly on any size farm, with a long quiet period after each attack. Infection spreads slower, stops spreading on a huge outbreak, and a landing infects fewer plots.'},
+ {k:'fix',i:'help',n:'Click freeze',s:'Saving now waits for a quiet moment so clicks do not stall. If it still freezes, send a bug report so we can see which action is slow.'}]},
+{v:'26.18',t:'Better Bug Reports',d:'December 2026',e:[
  {k:'add',i:'help',n:'Better bug reports',s:'Choose the kind of problem, where it happened, how bad it is and how often. Point at the broken part of the screen and attach a screenshot of the game view.'}]},
 {v:'26.17',t:'Farm Killers and Bug Reports',d:'December 2026',e:[
  {k:'add',i:'bolt',n:'Farm Killers',s:'Birds Want Work is gone. When Infection Risk fills, a plane drops an infected canister. Tap it before it lands. If it lands, nearby crops get infected, stop paying and spread. Tap infected plots to cleanse them.'},
@@ -2279,8 +2282,14 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 /* ===== BIRDS WANT WORK! (event) ===== */
 /* State flow: idle -> warn -> lock -> mini -> resolve -> (lock again | idle). Every state has a hard time limit (bwGuard) so UI never sticks. */
 var BWREADY=false;
+/* ===== slow action logger ===== */
+(function(){const slow=(n,d)=>{try{BUGLOG.push(new Date().toISOString().slice(11,19)+' slow '+n+': '+Math.round(d)+'ms');if(BUGLOG.length>20)BUGLOG.shift()}catch(e){}};
+ for(const n of ['renderShop','renderBots','saveNow','sell','setTool','openDrawer','closeDrawer','applyPerf','fkLand','fkLaunch','renderBh','lbLoad','showTut']){try{const f=eval(n);if(typeof f!=='function'||f.__w)continue;const w=function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const d=performance.now()-t;if(d>60)slow(n,d)}};w.__w=1;eval(n+'=w')}catch(e){}}
+ addEventListener('click',e=>{const t=performance.now(),el=e.target&&e.target.closest?e.target.closest('button,[id]'):null,nm=el?(el.id?'#'+el.id:el.tagName.toLowerCase()+'.'+String(el.className).split(' ')[0]):'?';requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=performance.now()-t;if(d>250)slow('click '+nm,d)}))},true);
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>150)slow('longtask',e.duration)}).observe({entryTypes:['longtask']})}catch(e){}})();
+
 /* ===== Farm Killers ===== */
-const FK={heat:0,cool:50,s:'idle',n:0,ic:0,sp:6,goo:new Map(),plane:null,can:null,mk:null,hf:0};
+const FK={heat:0,cool:300,s:'idle',n:0,ic:0,sp:6,goo:new Map(),plane:null,can:null,mk:null,hf:0};
 const fkHard=()=>Math.min(1,FK.n/10);
 function fkPlane(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),A=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m};
  const f=A(new THREE.Mesh(new THREE.CylinderGeometry(.7,.45,5.2,10),M(0x5a6b3a)),0,0,0);f.rotation.z=Math.PI/2;
@@ -2302,8 +2311,8 @@ function fkLaunch(){const l=act.filter(p=>p.stage>=2);if(!l.length)return;const 
 function fkDrop(){FK.s='fall';FK.t=0;const c=fkCan();c.position.set(FK.tx,22,FK.tz);scene.add(c);FK.can=c;FK.mk.material.opacity=.3;sfx('crow')}
 function fkEnd(){if(FK.can){scene.remove(FK.can);FK.can=null}if(FK.mk){scene.remove(FK.mk);FK.mk=null}$('fkb').style.display='none';FK.s='idle'}
 function fkHit(){FK.hp--;FK.hf=.15;burst(FK.tx,FK.tz,'spark',6,FK.can.position.y);sfx('pop');popupW('-1',FK.tx,FK.can.position.y+1,FK.tz);if(FK.hp<=0)fkKill()}
-function fkKill(){burst(FK.tx,FK.tz,'spark',40,FK.can.position.y);const a=Math.round((30+FK.n*12)*(1+G.lvl.exp));G.cash+=a;fkEnd();FK.heat=0;FK.cool=70+Math.random()*40;toast('Infected drop destroyed: +$'+a);sfx('goal')}
-function fkLand(){burst(FK.tx,FK.tz,'clod',40,.5);let n=0;for(const p of act)if(p.stage>=1&&Math.hypot(p.x-FK.tx,p.z-FK.tz)<=FK.R){p.inf=1;n++}fkEnd();FK.heat=0;FK.cool=60+Math.random()*30;FK.sp=5;
+function fkKill(){burst(FK.tx,FK.tz,'spark',40,FK.can.position.y);const a=Math.round((30+FK.n*12)*(1+G.lvl.exp));G.cash+=a;fkEnd();FK.heat=0;FK.cool=150+Math.random()*90;toast('Infected drop destroyed: +$'+a);sfx('goal')}
+function fkLand(){burst(FK.tx,FK.tz,'clod',40,.5);let n=0;for(const p of act.filter(q=>q.stage>=1&&Math.hypot(q.x-FK.tx,q.z-FK.tz)<=FK.R).sort((a,b)=>Math.hypot(a.x-FK.tx,a.z-FK.tz)-Math.hypot(b.x-FK.tx,b.z-FK.tz)).slice(0,10+Math.round(10*fkHard()))){p.inf=1;n++}fkEnd();FK.heat=0;FK.cool=180+Math.random()*90;FK.sp=8;
  if(n)danger('Farm infected!',n+' plots hit. Tap infected plots to cleanse them');else toast('The drop landed on bare soil')}
 function fkCleanse(p){p.inf=0;wipe(p);sfx('pop');burst(p.x,p.z,'drop',12);popupW('Cleansed',p.x,1.6,p.z)}
 function fkStep(dt,time){
@@ -2316,11 +2325,11 @@ function fkStep(dt,time){
  if((fc&5)===0){let n=0;for(const p of act){if(p.inf){n++;if(!FK.goo.has(p)){const m=new THREE.Mesh(new THREE.CircleGeometry(STEP*.47,16),new THREE.MeshBasicMaterial({color:0x6bdc2a,transparent:true,opacity:.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.14,p.z);scene.add(m);FK.goo.set(p,m)}}}
   for(const [p,m] of FK.goo)if(!p.inf||!act.includes(p)){scene.remove(m);m.geometry.dispose();m.material.dispose();FK.goo.delete(p)}else m.material.opacity=.3+.15*Math.sin(time*5);
   if(FK.ic>0&&n===0)toast('All infection cleansed');FK.ic=n}
- if(FK.ic>0&&T.done){FK.sp-=dt;if(FK.sp<=0){FK.sp=6-2*fkHard();for(const p of act.filter(q=>q.inf)){const nb=act.filter(q=>!q.inf&&q.stage>=1&&Math.hypot(q.x-p.x,q.z-p.z)<STEP*1.1);if(nb.length&&Math.random()<.5){const q=nb[(Math.random()*nb.length)|0];q.inf=1;burst(q.x,q.z,'sprout',6)}}}
+ if(FK.ic>0&&T.done){FK.sp-=dt;if(FK.sp<=0){FK.sp=9-3*fkHard();if(FK.ic>=Math.max(12,act.length*.3))FK.sp=20;else for(const p of act.filter(q=>q.inf)){const nb=act.filter(q=>!q.inf&&q.stage>=1&&Math.hypot(q.x-p.x,q.z-p.z)<STEP*1.1);if(nb.length&&Math.random()<.5){const q=nb[(Math.random()*nb.length)|0];q.inf=1;burst(q.x,q.z,'sprout',6)}}}
   if((fc&15)===0)for(const p of act)if(p.inf)burst(p.x,p.z,'sprout',1)}
  if(FK.s!=='idle'||!T.done||!act.length)return;
  if(FK.cool>0){FK.cool-=dt;return}
- FK.heat=Math.min(100,FK.heat+dt*(.22+.07*robots.length+.015*act.length)*(1+fkHard()*.5));
+ FK.heat=Math.min(100,FK.heat+dt*(.1+Math.min(.1,.0015*robots.length+.0001*act.length))*(1+fkHard()*.3));
  if(FK.heat>=100&&!bwBusy()&&!drawerOpen&&W.id!=='tornado')fkLaunch()}
 addEventListener('pointerdown',e=>{if(FK.s!=='fall'||!FK.can||e.target!==cv)return;const r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);if(rc.intersectObject(FK.can.userData.hit,false).length){e.stopPropagation();e.preventDefault();fkHit()}},true);
 /* ===== Bug reports ===== */
