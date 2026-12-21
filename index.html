@@ -402,6 +402,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 #unc input{width:100%;box-sizing:border-box;height:42px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px;margin:6px 0}#unc .btn{width:100%;justify-content:center}
 .lbr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:12px;background:#fff;margin-top:6px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}.lbr.me{border-color:var(--acc2);background:#fff6df}.lbn{width:28px;font-weight:800;color:var(--acc)}.lbu{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fvm{display:block;margin:8px auto;max-width:100%;border-radius:10px;background:#efe4c8}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}
+#fkb{position:fixed;display:none;transform:translate(-50%,-100%);z-index:6;pointer-events:none;text-align:center;min-width:130px}#fkb b{display:block;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;margin-bottom:3px}#fkb s{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.7);text-decoration:none}#fkb i{display:block;height:100%;background:linear-gradient(90deg,#d6452b,#f2a33a);transition:width .12s}
+#brw{position:fixed;inset:0;background:rgba(255,250,238,.82);display:none;align-items:center;justify-content:center;z-index:30}#brw.open{display:flex}#brc{width:min(440px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#brc h2{margin:0 0 6px;font-size:18px}#brc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}#brc select,#brc textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:14px;margin:4px 0;background:#fff;color:var(--ink)}#brc textarea{min-height:110px;resize:vertical}#brc .btn{width:100%;justify-content:center;margin-top:6px}
 </style></head><body>
 <div id="ld"><div class="ldc"><div class="ldl">Isolated Farm</div><div class="lds">A little island. A big harvest.</div><div class="ldb"><i></i></div><div class="ldt" id="ldt">Tilling the soil</div></div></div>
 <div id="load"><svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10c-2.5-.5-4-2.5-4-5 2.5.5 4 2.5 4 5zM12 10c2.5-.5 4-2.5 4-5-2.5.5-4 2.5-4 5z"/><path d="M12 16c-2.5-.5-4-2.5-4-5M12 16c2.5-.5 4-2.5 4-5"/></svg><h1>Isolated Farm</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Starting up...</p></div>
@@ -423,6 +425,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
   <button class="btn sq" id="moreb" title="Menu"><b style="letter-spacing:1px">&#8226;&#8226;&#8226;</b></button>
   <div id="more" class="card">
    <button class="btn" id="feedb" style="display:none"><i class="si" data-i="grain"></i><span id="feedt">Feed</span></button>
+   <button class="btn sq" id="bugb" title="Report a bug"><i class="si" data-i="help"></i></button>
    <button class="btn sq" id="lbb" title="Leaderboard"><i class="si" data-i="medal"></i></button>
    <button class="btn sq" id="islb" title="Visit islands" style="display:none"><i class="si" data-i="expand"></i></button>
    <button class="btn sq" id="fcb" title="Factory" style="display:none"><i class="si" data-i="tower"></i></button>
@@ -478,6 +481,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 <div id="ltw"><div id="ltc" class="card"></div></div>
 <button class="btn primary" id="updb" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:40">New version ready. Tap to update</button>
 <div id="mcw"><div id="mcc" class="card"></div></div>
+<div id="fkb"><b id="fkt">Infected Drop</b><s><i id="fkh"></i></s></div>
+<div id="brw"><div id="brc" class="card"></div></div>
 <div id="unw"><div id="unc" class="card"></div></div>
 <div id="lbw"><div id="lbc" class="card"></div></div>
 <div id="stip" class="card"></div>
@@ -551,7 +556,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.16',BILL_T=90;
+const VERSION='26.17',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1204,7 +1209,7 @@ function stepAnim(dt,time){const lowW=G.water<wcap()-1;
 let brushing=false,boltT=0,bOv=false,bT=0,bO=0;
 const rainBan=()=>W.id==='tornado'||W.id==='blizzard'||(W.id==='storm'&&(G.lvl.proof||0)<2)||(W.id==='rain'&&(G.lvl.proof||0)<1);
 const boltM=new THREE.Mesh(new THREE.BoxGeometry(.18,14,.18),new THREE.MeshBasicMaterial({color:0xfff7c0,fog:false,transparent:true}));boltM.visible=false;scene.add(boltM);
-function wipe(q){q.stage=0;q.growth=0;q.gold=0;q.bl=0;q.fire=0;q.regrow=0;kick(q)}
+function wipe(q){q.stage=0;q.growth=0;q.gold=0;q.bl=0;q.inf=0;q.fire=0;q.regrow=0;kick(q)}
 function strike(){cur.flash=1;sfx('thunder');if(!T.done||G.lvl.exp<1||!act.length)return;
  const p=act[(Math.random()*act.length)|0];boltM.position.set(p.x,7,p.z);boltM.visible=true;boltT=.25;
  if(Math.random()<Math.min(.9,.22*G.lvl.rod)){burst(p.x,p.z,'spark',14);popupW('Deflected!',p.x,2,p.z);return}
@@ -1225,7 +1230,7 @@ function stepBlizzard(dt){if(W.id!=='blizzard'||!T.done){bzMsg=0;return}
 function WXDMG(){return;for(const r of robots)if(!r.brk&&!r.off&&Math.random()<.02){r.brk=1;r.bt=Math.max(8,40-8*G.lvl.service);if(r.tg){r.tg.claim=null;r.tg=null}danger('Robot damaged',BN(r)+' was hit by the weather')}}
 const fcN=()=>G.lvl.exp<1||G.lvl.sat?9:G.lvl.radar?5:G.lvl.baro?2:0,vZ=new THREE.Vector3();let dgT=0,isleI=0;
 function danger(t,sub){const e=$('dng'),x=(t+' '+(sub||'')).toLowerCase();
- const kind=/bird|flock|crow/.test(x)?['linear-gradient(135deg,#7a4fd0,#4b2a9a)','help']:/frost|blizzard|snow|cold/.test(x)?['linear-gradient(135deg,#2f8fd0,#1d5f9a)','snow']:/storm|tornado|lightning|drought|locust|blight|void|lost/.test(x)?['linear-gradient(135deg,#d6452b,#a82a14)','bolt']:/bill|overdue|lease/.test(x)?['linear-gradient(135deg,#8a5d2b,#5e3d16)','cash']:['linear-gradient(135deg,#e8a317,#c27a08)','bolt'];
+ const kind=/bird|flock|crow|killer|infect/.test(x)?['linear-gradient(135deg,#7a4fd0,#4b2a9a)','help']:/frost|blizzard|snow|cold/.test(x)?['linear-gradient(135deg,#2f8fd0,#1d5f9a)','snow']:/storm|tornado|lightning|drought|locust|blight|void|lost/.test(x)?['linear-gradient(135deg,#d6452b,#a82a14)','bolt']:/bill|overdue|lease/.test(x)?['linear-gradient(135deg,#8a5d2b,#5e3d16)','cash']:['linear-gradient(135deg,#e8a317,#c27a08)','bolt'];
  e.style.setProperty('--dg',kind[0]);e.innerHTML='<div class="dgi"><i class="si">'+ic(kind[1])+'</i></div><div class="dgt"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><s class="dgb"></s>';
  e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(dgT);dgT=setTimeout(()=>e.classList.remove('show'),4400);sfx('crow')}
 function focusIsl(k){isleI=k;zoomGoal=0;vC.copy(cam.position).sub(ctl.target);camAnim={t:0,sd:vC.length(),sdir:vC.clone().normalize(),st:ctl.target.clone(),et:new THREE.Vector3(isx(k),0,0),ed:ZOOM[k?2+G.lvl['s'+k]:G.lvl.exp]*(innerHeight<520?1.3:1)};ctl.enabled=false;manual=true;toast(k?'Island '+(k+1):'Home island')}
@@ -1256,6 +1261,7 @@ function kick(p){p.sv=-4.5;p.rst=0}
 let combo=0,comboT=0;
 function applyTool(p,tool,vol){const ok=applyTool0(p,tool,vol);if(ok&&vol==null){combo++;comboT=2.5}return ok}
 function applyTool0(p,tool,vol){
+ if(p.inf){if(vol!=null)return false;fkCleanse(p);return true}
  if(p.rub>0){if(vol==null&&performance.now()-wCue>1200){wCue=performance.now();toast('Rubble: this plot is blocked for '+Math.ceil(p.rub)+'s')}return false}
  if(tool==='auto')tool=['till','plant','water',null,'harvest'][p.stage];
  if(tool==='till'&&p.stage===0){p.stage=1;kick(p);burst(p.x,p.z,'clod',18);sfx('till',vol);if(vol==null)note('till');return true}
@@ -1346,7 +1352,7 @@ function addRobot(type,hv){const r=makeRobot(type,hv);let k=0,bf=9;for(let j=0;j
 function findTarget(r){
  const order=r.type==='harv'?(G.mode===2?['h','t']:['h']):(G.mode===1?['h','t']:['t']),pos=r.g.position;
  for(const kd of order){let best=null,bd=1e9;
-  for(const p of act){if(p.claim||p.isl!==(r.isl||0))continue;r.lim=r.type==='plant'?3:2;if(kd==='h'?p.stage!==4||G.grain>=cap():p.stage>=r.lim)continue;if(kd==='t'&&r.lim===3&&p.stage===2&&G.water<wuse())continue;
+  for(const p of act){if(p.claim||p.inf||p.isl!==(r.isl||0))continue;r.lim=r.type==='plant'?3:2;if(kd==='h'?p.stage!==4||G.grain>=cap():p.stage>=r.lim)continue;if(kd==='t'&&r.lim===3&&p.stage===2&&G.water<wuse())continue;
    const d=(p.x-pos.x)**2+(p.z-pos.z)**2;if(d<bd){bd=d;best=p}}
   if(best){r.tg=best;best.claim=r;r.t=0;r.done=0;r.kind=kd;r.steps0=kd==='h'?1:r.lim-best.stage;return}}}
 const clampT=v=>Math.max(-.4,Math.min(.4,v));
@@ -1907,11 +1913,11 @@ const TUT=[
 {id:'cam',c:'Moving around',t:'Move the camera',d:TOUCHD?'Pick the Move tool and drag, or use two fingers to pan and pinch to zoom.':'Move with W A S D or the arrow keys. Right-drag rotates, scroll zooms, H resets.',i:'route',close:1,tool:TOUCHD?'move':null,chk:()=>cam.position.distanceTo(T.cp)>3||ctl.target.distanceTo(T.ct)>3},
 {id:'wx',c:'The world',t:'Weather changes everything',d:'Rain grows crops faster. Storms and tornadoes damage plots. Market Rush pays more.',i:'rain',info:1,hl:'#wx',chips:[['rain','Rain: grows faster'],['storm','Storm: lightning'],['rush','Rush: sells higher']]},
 {id:'ev',c:'The world',t:'Tap the events',d:'Supply balloons drop free goods. Crows eat crops until you tap them away.',i:'bolt',info:1,chips:[['bolt','Tap balloons'],['grain','Shoo crows']]},
-{id:'birds',c:'The world',t:'Birds Want Work!',d:'When Bird Heat fills, a bird locks onto a robot. Tap'+(TOUCHD?'':' (or press Space)')+' when the shrinking ring meets the green zone. Perfect takes no damage.',i:'help',info:1,hl:'#wx'},
+{id:'birds',c:'The world',t:'Farm Killers',d:'When Infection Risk fills, a plane drops an infected canister. Tap it again and again before it lands. If it lands, crops get infected and spread. Tap infected plots to cleanse them.',i:'help',info:1,hl:'#wx'},
 {id:'set',c:'Pro tips',t:'Rebirth for permanent perks',d:'Late game, Rebirth resets your farm for perks that speed up every run. Find it in the menu under Settings.',i:'star',info:1,hl:'#moreb',chips:[['gear','Menu > Settings'],['star','Rebirth and Perks']]},
 {id:'q1',c:'Pro check 1/3',t:'Your silo is full. Best move?',i:'help',quiz:{a:['Keep farming','Sell your grain','Pause the robots'],c:1,e:'Selling turns grain into cash and frees the silo.'}},
 {id:'q2',c:'Pro check 2/3',t:'A drone has low battery. What happens?',i:'help',quiz:{a:['It breaks','It disappears','It rests and charges'],c:2,e:'Low battery drones fly off to charge.'}},
-{id:'q3',c:'Pro check 3/3',t:'The bird ring is shrinking. When do you tap?',i:'help',quiz:{a:['When it meets the green zone','Right away','Never'],c:0,e:'Perfect timing means zero damage.'}},
+{id:'q3',c:'Pro check 3/3',t:'An infected canister is falling. What do you do?',i:'help',quiz:{a:['Tap it to damage it before it lands','Ignore it','Sell your grain'],c:0,e:'Destroy it before it lands or the infection spreads.'}},
 {id:'end',c:'Done',t:'You are a pro farmer',d:'Reward: +$500. Replay the tutorial any time from Settings.',i:'medal',info:1,reward:500}];
 function tutVis(){const st=T.done?99:T.step,I=n=>TUT.findIndex(x=>x.id===n),v=(q,n)=>document.querySelectorAll(q).forEach(e=>e.style.display=st>=I(n)?'':'none');
  v('.tool[data-t="till"]','till');v('.tool[data-t="plant"]','plant');v('.tool[data-t="water"]','water');v('.tool[data-t="harvest"]','harvest');v('.tool[data-t="auto"]','auto');
@@ -1955,7 +1961,7 @@ const KEY='isolated-farm-v20',OLD=['isolated-farm-v19','isolated-farm-v18','isol
 var _sv=0;function save(){if(window.__noSave||_sv)return;_sv=setTimeout(()=>{_sv=0;saveNow()},700)}
 function saveNow(){if(window.__noSave)return;G.st.ts=Date.now();G.st.ir=+(window.__ir||0).toFixed(2);try{localStorage.setItem(KEY,JSON.stringify({c:G.cash,g:G.grain,l:G.lvl,md:G.mode,rp:G.rp,cr:G.crop,ms:G.ms,st:G.st,gd:G.gd,fp:G.fp,fl:G.fl,pm:G.pm,il:G.il,ip:G.ip,w:Math.round((G.water||0)*10)/10,t:[T.step,T.done?1:0],as:$('as').checked,m:muted,ow:Math.round(G.owed),rb:G.rb,cs:G.cos,rd:{harv:robots.filter(r=>botKind(r)==='harv').map(r=>(r.off&&!r.offT)?1:0),plant:robots.filter(r=>botKind(r)==='plant').map(r=>(r.off&&!r.offT)?1:0),heavy:robots.filter(r=>botKind(r)==='heavy').map(r=>(r.off&&!r.offT)?1:0)},fd:G.feed,bt:+G.bt.toFixed(1),v:20,p:plots.map(p=>p.active?[p.stage,+p.growth.toFixed(3),p.crop,p.regrow,p.prev||'',p.rich?1:0,p.gold?1:0]:0)}))}catch(e){}}
 const BASE=Math.floor((ISW-4)/2),ix=(gx,gz)=>(gz+BASE)*GW+gx+BASE;
-function resetPlot(p){p.stage=0;p.growth=0;p.crop='wheat';p.regrow=0;p.hz=false;p.pol=0;p.prev='';p.rot=0;p.rich=0;p.gold=0;p.crow=null;p.tc=-1;p.zk=-1;p.rst=0;p.sq=0;p.sv=0;p.bl=0;p.fire=0}
+function resetPlot(p){p.stage=0;p.growth=0;p.crop='wheat';p.regrow=0;p.hz=false;p.pol=0;p.prev='';p.rot=0;p.rich=0;p.gold=0;p.crow=null;p.tc=-1;p.zk=-1;p.rst=0;p.sq=0;p.sv=0;p.bl=0;p.inf=0;p.fire=0}
 function newGame(){
  clearRobots();Object.assign(G,{cash:0,grain:0,shown:0,gshown:0,mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,ms:{},st:{}});resetEvents();for(const k in G.lvl)G.lvl[k]=0;T.step=0;T.done=false;dem=1;combo=0;
  plots.forEach(resetPlot);[[1,1],[2,1],[1,2],[2,2]].forEach(a=>{const p=plots[ix(a[0],a[1])];p.stage=4;p.growth=1});
@@ -1991,7 +1997,10 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.16',t:'Accounts Fixed',d:'December 2026',e:[
+const UPD=[{v:'26.17',t:'Farm Killers and Bug Reports',d:'December 2026',e:[
+ {k:'add',i:'bolt',n:'Farm Killers',s:'Birds Want Work is gone. When Infection Risk fills, a plane drops an infected canister. Tap it before it lands. If it lands, nearby crops get infected, stop paying and spread. Tap infected plots to cleanse them.'},
+ {k:'add',i:'help',n:'Bug reports',s:'Report a bug from the three dot menu. Your device info is included so problems get fixed faster.'}]},
+{v:'26.16',t:'Accounts Fixed',d:'December 2026',e:[
  {k:'fix',i:'help',n:'Username asked again',s:'Your name is now tied to a private recovery code, not to one browser. It no longer disappears, and you can use it on another device.'},
  {k:'add',i:'medal',n:'Recovery code',s:'You get a recovery code when you pick a name. Show it any time in the leaderboard, and use it with I already have a name on another device.'}]},
 {v:'26.15',t:'Menu and Layout Fixes',d:'December 2026',e:[
@@ -2167,7 +2176,7 @@ function frame(ts){
  requestAnimationFrame(frame);if(ts-lastTs<(LOWDEV||LAGL>=5?31:MOB?(LAGL>=2?22:15):10.5))return;lastTs=ts;const dt=Math.min(clock.getDelta(),.1);
  if(portrait.matches)return;
  fc++;time+=dt;adapt(dt);slice=(act.length>36&&(fAvg>1/46||LAGL>=2))||(MOB&&act.length>100)||(LOWDEV&&act.length>12);SLS=LAGL>=5?8:LAGL>=4?5:LAGL>=3?3:slice?2:1;
- dem=Math.min(1,dem+dt*.007);stepWeather(dt);stepTowers(dt);stepProc(dt);stepFactory(dt);stepWater(dt);stepAssault(dt,time);stepBill(dt);stepBalloon(dt,time);stepCrows(dt,time);bwStep(dt,time);stepLetter(dt,time);stepEv(dt,time);stepAnimals(dt,time);stepAmb(dt);stepStation(time);stepWind(dt,time);stepTornado(dt,time);stepStormClouds(dt);stepBlizzard(dt);if(LAGL<4){stepBees(dt,time);stepLamps(dt,time);stepAnim(dt,time)}
+ dem=Math.min(1,dem+dt*.007);stepWeather(dt);stepTowers(dt);stepProc(dt);stepFactory(dt);stepWater(dt);stepAssault(dt,time);stepBill(dt);stepBalloon(dt,time);stepCrows(dt,time);bwStep(dt,time);stepLetter(dt,time);fkStep(dt,time);stepEv(dt,time);stepAnimals(dt,time);stepAmb(dt);stepStation(time);stepWind(dt,time);stepTornado(dt,time);stepStormClouds(dt);stepBlizzard(dt);if(LAGL<4){stepBees(dt,time);stepLamps(dt,time);stepAnim(dt,time)}
  const tp=tutHighlights(time);
  if(!T.done){const hh=$('hud').offsetHeight;if(hh!==hudH){hudH=hh;$('tut').style.top=(hh+8)+'px'}}
  if((W.id==='rain'||W.id==='storm')&&cur.rain>.5){
@@ -2177,7 +2186,7 @@ function frame(ts){
  if(W.id==='blizzard'&&cur.snow>.5){rainT+=dt;splashT+=dt;if(rainT>.9){rainT=0;for(const p of act)if(p.stage===2){p.stage=3;p.growth=0;kick(p);burst(p.x,p.z,'drop',8)}}if(splashT>.25){splashT=0;const p=act[Math.floor(Math.random()*act.length)];if(p)burst(p.x,p.z,'spark',2)}}
  const ck=Math.min(1,dt*6),hk=Math.min(1,dt*12);
  for(const p of act){
-  if(p.stage===3&&!p.bl){p.growth+=dt*growRate(p.crop)*wRat(p)*(p.rich?1.35:1);if(p.growth>=1){p.growth=1;p.stage=4;burst(p.x,p.z,'spark',10);sfx('ripe',.6);if(T.done&&Math.random()<.04+.015*pk('gold')+.01*G.lvl.gseed+.01*G.lvl.hive+.01*IV('scare',p)){p.gold=1;burst(p.x,p.z,'gold',16);sfx('gold',.6)}}}
+  if(p.stage===3&&!p.bl&&!p.inf){p.growth+=dt*growRate(p.crop)*wRat(p)*(p.rich?1.35:1);if(p.growth>=1){p.growth=1;p.stage=4;burst(p.x,p.z,'spark',10);sfx('ripe',.6);if(T.done&&Math.random()<.04+.015*pk('gold')+.01*G.lvl.gseed+.01*G.lvl.hive+.01*IV('scare',p)){p.gold=1;burst(p.x,p.z,'gold',16);sfx('gold',.6)}}}
   p.mat.color.lerp((p.rich?SOILR:SOIL)[p.stage],ck);
   if(p.dl>0)p.dl-=dt;else p.ap+=(1-p.ap)*ck;
   p.sv+=(-140*p.sq-9*p.sv)*dt;p.sq+=p.sv*dt;
@@ -2266,6 +2275,68 @@ $('lvlb').onclick=()=>{LAGAUTO=false;try{localStorage.setItem('farm-lag','0')}ca
 /* ===== BIRDS WANT WORK! (event) ===== */
 /* State flow: idle -> warn -> lock -> mini -> resolve -> (lock again | idle). Every state has a hard time limit (bwGuard) so UI never sticks. */
 var BWREADY=false;
+/* ===== Farm Killers ===== */
+const FK={heat:0,cool:50,s:'idle',n:0,ic:0,sp:6,goo:new Map(),plane:null,can:null,mk:null,hf:0};
+const fkHard=()=>Math.min(1,FK.n/10);
+function fkPlane(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),A=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m};
+ const f=A(new THREE.Mesh(new THREE.CylinderGeometry(.7,.45,5.2,10),M(0x5a6b3a)),0,0,0);f.rotation.z=Math.PI/2;
+ const n=A(new THREE.Mesh(new THREE.ConeGeometry(.7,1.2,10),M(0x3d2a5a)),3.2,0,0);n.rotation.z=-Math.PI/2;
+ A(new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,7.4),M(0x4a5a2e)),.4,0,0);A(new THREE.Mesh(new THREE.BoxGeometry(.9,.1,2.6),M(0x4a5a2e)),-2.4,0,0);A(new THREE.Mesh(new THREE.BoxGeometry(1,1.2,.1),M(0x3d2a5a)),-2.5,.7,0);
+ const b=A(new THREE.Mesh(new THREE.CylinderGeometry(.74,.74,.5,10),M(0x7bd62a)),.2,0,0);b.rotation.z=Math.PI/2;
+ g.userData.pr=A(new THREE.Mesh(new THREE.BoxGeometry(.08,2.4,.2),M(0x222222)),3.85,0,0);g.scale.setScalar(1.3);return g}
+function fkCan(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),A=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m};
+ A(new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.3,12),M(0x6fcf2a)),0,0,0);A(new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.22,12),M(0x2b1a45)),0,.2,0);A(new THREE.Mesh(new THREE.CylinderGeometry(.4,.55,.25,12),M(0x2b1a45)),0,.78,0);
+ g.userData.gl=A(new THREE.Mesh(new THREE.SphereGeometry(1.1,14,10),new THREE.MeshBasicMaterial({color:0x9cff3a,transparent:true,opacity:.35,depthWrite:false})),0,0,0);
+ const dm=new THREE.MeshLambertMaterial({color:0x3d2a5a,side:THREE.DoubleSide});A(new THREE.Mesh(new THREE.SphereGeometry(1.9,10,6,0,6.283,0,1.5708),dm),0,3.2,0).scale.y=.8;
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,c=A(new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.6,4),M(0xdddddd)),Math.cos(a)*.9,1.9,Math.sin(a)*.9);c.rotation.z=-Math.cos(a)*.35;c.rotation.x=Math.sin(a)*.35}
+ g.userData.hit=A(new THREE.Mesh(new THREE.SphereGeometry(2.1,8,6),new THREE.MeshBasicMaterial({visible:false})),0,1.2,0);return g}
+function fkLaunch(){const l=act.filter(p=>p.stage>=2);if(!l.length)return;const t=l[(Math.random()*l.length)|0],h=fkHard();
+ FK.s='plane';FK.tx=t.x;FK.tz=t.z;FK.max=FK.hp=8+Math.round(Math.min(11,FK.n)*2)+Math.floor(robots.length/4);FK.fall=14-4*h;FK.R=STEP*(1.15+.7*h);FK.sp2=9+3*h;
+ FK.x1=MXX()+34;const pl=fkPlane();pl.position.set(MNX()-34,24,t.z);FK.plane=pl;scene.add(pl);
+ const mk=new THREE.Mesh(new THREE.RingGeometry(FK.R*.82,FK.R,40),new THREE.MeshBasicMaterial({color:0x8cff2a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));mk.rotation.x=-Math.PI/2;mk.position.set(t.x,.15,t.z);scene.add(mk);FK.mk=mk;
+ danger('Farm Killer plane inbound','Destroy the infected drop before it lands');FK.n++}
+function fkDrop(){FK.s='fall';FK.t=0;const c=fkCan();c.position.set(FK.tx,22,FK.tz);scene.add(c);FK.can=c;FK.mk.material.opacity=.3;sfx('crow')}
+function fkEnd(){if(FK.can){scene.remove(FK.can);FK.can=null}if(FK.mk){scene.remove(FK.mk);FK.mk=null}$('fkb').style.display='none';FK.s='idle'}
+function fkHit(){FK.hp--;FK.hf=.15;burst(FK.tx,FK.tz,'spark',6,FK.can.position.y);sfx('pop');popupW('-1',FK.tx,FK.can.position.y+1,FK.tz);if(FK.hp<=0)fkKill()}
+function fkKill(){burst(FK.tx,FK.tz,'spark',40,FK.can.position.y);const a=Math.round((30+FK.n*12)*(1+G.lvl.exp));G.cash+=a;fkEnd();FK.heat=0;FK.cool=70+Math.random()*40;toast('Infected drop destroyed: +$'+a);sfx('goal')}
+function fkLand(){burst(FK.tx,FK.tz,'clod',40,.5);let n=0;for(const p of act)if(p.stage>=1&&Math.hypot(p.x-FK.tx,p.z-FK.tz)<=FK.R){p.inf=1;n++}fkEnd();FK.heat=0;FK.cool=60+Math.random()*30;FK.sp=5;
+ if(n)danger('Farm infected!',n+' plots hit. Tap infected plots to cleanse them');else toast('The drop landed on bare soil')}
+function fkCleanse(p){p.inf=0;wipe(p);sfx('pop');burst(p.x,p.z,'drop',12);popupW('Cleansed',p.x,1.6,p.z)}
+function fkStep(dt,time){
+ if(FK.plane){const pl=FK.plane;pl.position.x+=dt*FK.sp2;pl.userData.pr.rotation.x+=dt*40;if(FK.s==='plane'&&pl.position.x>=FK.tx)fkDrop();if(pl.position.x>FK.x1){scene.remove(pl);FK.plane=null}}
+ if(FK.s==='plane'&&FK.mk)FK.mk.material.opacity=Math.min(.25,FK.mk.material.opacity+dt*.1);
+ if(FK.s==='fall'){FK.t+=dt;const k=Math.min(1,FK.t/FK.fall),c=FK.can;c.position.set(FK.tx+Math.sin(time*1.7)*.4*(1-k),22-21.5*k,FK.tz);c.rotation.y+=dt*.8;c.userData.gl.material.opacity=.25+.2*Math.sin(time*8);c.userData.gl.scale.setScalar(1+(FK.hf>0?.35:0));FK.hf=Math.max(0,FK.hf-dt);
+  FK.mk.scale.setScalar(1+.1*Math.sin(time*8));FK.mk.material.opacity=.3+.5*k;
+  const v=new THREE.Vector3(FK.tx,c.position.y+2.8,FK.tz).project(cam),b=$('fkb');b.style.display='block';b.style.left=((v.x+1)/2*innerWidth)+'px';b.style.top=((1-v.y)/2*innerHeight)+'px';$('fkh').style.width=(100*FK.hp/FK.max)+'%';$('fkt').textContent='Infected Drop '+FK.hp+'/'+FK.max;
+  if(k>=1)fkLand();return}
+ if((fc&5)===0){let n=0;for(const p of act){if(p.inf){n++;if(!FK.goo.has(p)){const m=new THREE.Mesh(new THREE.CircleGeometry(STEP*.47,16),new THREE.MeshBasicMaterial({color:0x6bdc2a,transparent:true,opacity:.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.14,p.z);scene.add(m);FK.goo.set(p,m)}}}
+  for(const [p,m] of FK.goo)if(!p.inf||!act.includes(p)){scene.remove(m);m.geometry.dispose();m.material.dispose();FK.goo.delete(p)}else m.material.opacity=.3+.15*Math.sin(time*5);
+  if(FK.ic>0&&n===0)toast('All infection cleansed');FK.ic=n}
+ if(FK.ic>0&&T.done){FK.sp-=dt;if(FK.sp<=0){FK.sp=6-2*fkHard();for(const p of act.filter(q=>q.inf)){const nb=act.filter(q=>!q.inf&&q.stage>=1&&Math.hypot(q.x-p.x,q.z-p.z)<STEP*1.1);if(nb.length&&Math.random()<.5){const q=nb[(Math.random()*nb.length)|0];q.inf=1;burst(q.x,q.z,'sprout',6)}}}
+  if((fc&15)===0)for(const p of act)if(p.inf)burst(p.x,p.z,'sprout',1)}
+ if(FK.s!=='idle'||!T.done||!act.length)return;
+ if(FK.cool>0){FK.cool-=dt;return}
+ FK.heat=Math.min(100,FK.heat+dt*(.22+.07*robots.length+.015*act.length)*(1+fkHard()*.5));
+ if(FK.heat>=100&&!bwBusy()&&!drawerOpen&&W.id!=='tornado')fkLaunch()}
+addEventListener('pointerdown',e=>{if(FK.s!=='fall'||!FK.can||e.target!==cv)return;const r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);if(rc.intersectObject(FK.can.userData.hit,false).length){e.stopPropagation();e.preventDefault();fkHit()}},true);
+/* ===== Bug reports ===== */
+const BUGLOG=[];
+(function(){const add=(t,m)=>{BUGLOG.push(new Date().toISOString().slice(11,19)+' '+t+': '+String(m).slice(0,300));if(BUGLOG.length>20)BUGLOG.shift()};
+ addEventListener('error',e=>add('error',(e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>add('promise',e.reason&&e.reason.message||e.reason));
+ const ce=console.error;console.error=function(){try{add('console',Array.from(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)}})();
+function bugDevice(){const n=navigator,c=n.connection||{};let gpu='unknown';try{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL)+' | '+g.getParameter(x.UNMASKED_VENDOR_WEBGL):'hidden'}catch(e){}
+ return{userAgent:n.userAgent,platform:n.platform,language:n.language,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,screen:screen.width+'x'+screen.height,viewport:innerWidth+'x'+innerHeight,pixelRatio:devicePixelRatio,orientation:(screen.orientation&&screen.orientation.type)||'',cores:n.hardwareConcurrency,memoryGB:n.deviceMemory,touchPoints:n.maxTouchPoints,network:{type:c.effectiveType,downlink:c.downlink,rtt:c.rtt,saveData:c.saveData},standalone:!!(matchMedia('(display-mode: standalone)').matches||n.standalone),gpu:gpu,online:n.onLine,url:location.origin+location.pathname}}
+function bugGame(){return{version:VERSION,mobileMode:MOB,touch:TOUCHD,lowEnd:LOWDEV,perfMode:PERF,lagLevel:LAGL,fps:Math.round(1/Math.max(.001,fAvg)),renderScale:+curPR.toFixed(2),cash:Math.floor(G.cash),grain:Math.floor(G.grain),rating:rating(),drones:robots.length,plots:act.length,infected:FK.ic,farmKillerState:FK.s,tool:G.tool,tutorial:T.done?'done':T.step,weather:W.id,drawerOpen:drawerOpen,username:G.st.un||null}}
+let _bugT=0;
+function bugOpen(){$('brc').innerHTML='<h2>Report a bug</h2><p>Tell us what went wrong. Your report is sent with your device info (browser, screen size, graphics, game speed), your game version and recent game errors, so we can fix it faster. No passwords or personal files are sent.</p><select id="brk"><option>Bug</option><option>Lag or slow</option><option>Crash or freeze</option><option>Looks wrong or overlaps</option><option>Other</option></select><textarea id="brm" maxlength="1500" placeholder="What happened? What were you doing right before?"></textarea><p id="brs" style="color:var(--warn);font-weight:600"></p><button class="btn primary" id="brgo">Send report</button><button class="btn" id="brx">Cancel</button>';$('brw').classList.add('open')}
+$('brw').onclick=async e=>{if(e.target.id==='brw'||e.target.closest('#brx')){$('brw').classList.remove('open');return}if(!e.target.closest('#brgo'))return;
+ const m=$('brm').value.trim(),s=$('brs'),b=$('brgo');if(m.length<3){s.textContent='Please describe the problem.';return}if(Date.now()-_bugT<20000){s.textContent='Please wait a moment before sending another.';return}
+ b.disabled=true;s.style.color='var(--ink2)';s.textContent='Sending...';
+ try{let id=localStorage.getItem('farm-did');if(!id){id=sbSecret()+sbSecret();localStorage.setItem('farm-did',id)}
+  await sbRpc('submit_bug_report',{p_device_id:id,p_username:G.st.un||null,p_category:$('brk').value,p_message:m,p_version:VERSION,p_device:bugDevice(),p_game:bugGame(),p_errors:BUGLOG});_bugT=Date.now();$('brw').classList.remove('open');toast('Thanks! Your report was sent.')}
+ catch(err){b.disabled=false;s.style.color='var(--warn)';s.textContent=err.status===400?'Too many reports for now. Please try again later.':'Could not send. Check your connection and try again.'}};
+$('bugb').onclick=()=>{$('more').classList.remove('open');bugOpen()};
+
 /* ===== Online: username, leaderboard, farm viewer ===== */
 const SB_URL='https://ltobrnsbyuuhwruvevfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0b2JybnNieXV1aHdydXZldmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODY3NDIsImV4cCI6MjExMzM2Mjc0Mn0.4Oe6l8qAXnoQk94PO0vWAkmD8FMA9aquwqNzGnCNlsQ';
 const sbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2344,7 +2415,7 @@ if(MOB){$('mchkb').style.display='';$('mchkb').onclick=()=>{$('setx').click();mc
 
 /* ===== Letter birds ===== */
 const LTR={t:150+Math.random()*120,bird:null,env:null,cur:null,p:0,land:0,drop:0};
-const ltrHeat=n=>{if(BW.s==='idle'){BW.heat=Math.min(99,BW.heat+n);toast('The birds are angrier: Bird Heat +'+n)}};
+const ltrHeat=n=>{if(FK.s==='idle'){FK.heat=Math.min(99,FK.heat+n);toast('The Farm Killers are stirring: Infection Risk +'+n)}};
 function ltrOff(n,sec){const l=robots.filter(r=>!r.off).sort(()=>Math.random()-.5).slice(0,n);l.forEach(r=>{r.off=1;r.offT=sec});if(l.length)toast(l.length>1?'All robots on a break for '+sec+'s':'One robot disabled for '+sec+'s')}
 const LET_POOL=[
  {from:'The Sparrow Union',t:'We have noticed your robots working very hard. Too hard. Disable one of them for 60 seconds, or we might get cranky.',need:1,a:['Disable one robot',()=>ltrOff(1,60)],b:['Ignore the birds',()=>ltrHeat(25)]},
@@ -2377,15 +2448,13 @@ $('ltrb').onclick=()=>{const l=LTR.cur;if(!l)return;const c=$('ltc');
  c.innerHTML='<small>Letter from '+l.from+'</small><p>'+l.t+'</p><button class="btn primary" data-o="a">'+l.a[0]+'</button>'+(l.b?'<button class="btn" data-o="b">'+l.b[0]+'</button>':'');$('ltw').classList.add('open')};
 $('ltw').onclick=e=>{if(e.target.id==='ltw'){$('ltw').classList.remove('open');return}const b=e.target.closest('[data-o]'),l=LTR.cur;if(!b||!l)return;$('ltw').classList.remove('open');ltrDone();l[b.dataset.o][1]();G.st.ltn=(G.st.ltn|0)+1;save()};
 
-function renderBh(){const h=Math.round(BW.s==='idle'?BW.heat:100),st=$('bwhl').textContent,R=(i,t,d)=>'<div class="bs"><i class="si">'+ic(i)+'</i><div><b>'+t+'</b>'+d+'</div></div>';
- $('bhc').innerHTML='<h2>Birds Want Work! <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p class="sub">The birds are fighting the robots taking over the farm.</p>'+
- '<div class="live"><span>'+st+'</span><s><i style="width:'+h+'%"></i></s><span>'+h+'%</span></div>'+
- R('bolt','Bird Heat','Robots at work slowly fill this bar. No robots, no heat. It drains while the birds regroup after an attack.')+
- R('help','Lock-on','When it fills, a whole flock attacks. Each bird picks a different robot and strikes with a laser, a dive or an egg bomb. Later birds come in volleys with almost no warning.')+
- R('route','Dodge minigame','Tap'+(TOUCHD?'':' (or press Space)')+' when the shrinking ring meets the green zone. Perfect takes 0 damage. A Good takes 25 and a Miss takes 55 of 100 HP at first. Every attack makes the next one tougher: faster ring, smaller zones and harder hits, up to Threat MAX.')+
- R('medal','Perfect dodge','Heals that robot 25 HP and pays a feather bounty. Four perfect dodges in a row scare the flock off, and every perfect dodge adds to a bonus when it leaves.')+
- R('reset','Robot down','At 0 HP a robot tumbles into the void. It drops cash scrap or a 40% rebuild discount. Hurt robots heal slowly, and faster while charging.')+
- R('gear','Good to know','Menus pause the event timers, and it needs at least 2 robots to start.')}
+function renderBh(){const h=Math.round(FK.s==='idle'?FK.heat:100),R=(i,t,d)=>'<div class="bs"><i class="si">'+ic(i)+'</i><div><b>'+t+'</b>'+d+'</div></div>';
+ $('bhc').innerHTML='<h2>Farm Killers <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p class="sub">Your plants fight back when you farm hard.</p><div class="live"><span>'+$('bwhl').textContent+'</span><s><i style="width:'+h+'%"></i></s><span>'+h+'%</span></div>'+
+ R('bolt','Infection Risk','Grows the more you farm: more plots, more drones, more harvests. Letters from birds can push it up too.')+
+ R('route','The plane','When it fills, a Farm Killer plane flies over and drops an infected canister on one of your plots.')+
+ R('help','Break it','The canister drifts down slowly and has a health bar. Tap it again and again to damage it before it lands. Every attack is tougher.')+
+ R('medal','Reward','Destroy it for a cash bounty and a quiet spell.')+
+ R('reset','If it lands','Nearby crops get infected. They stop growing, give no money and spread to neighbors. Drones will not touch them. Tap infected plots with any tool to cleanse them.')}
 $('bwrow').onclick=e=>{e.stopPropagation();renderBh();$('bhw').classList.add('open')};
 $('bhw').onclick=e=>{if(e.target.id==='bhw'||e.target.closest('[data-x]'))$('bhw').classList.remove('open')};
 setInterval(()=>{if($('bhw').classList.contains('open'))renderBh()},500);
@@ -2416,8 +2485,8 @@ function bwMusicStep(dt){const a=BWM.a;if(!a)return;const g=(BWM.goal&&!BGM.mute
  else if(g&&a.paused&&BW.s!=='idle'){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
 const BW={s:'idle',sub:'',t:0,heat:0,cool:45,rounds:1,rd:0,tg:null,bi:null,ld:2.5,mgD:3,res:null,hit:false,out:0,pd:6,flock:[],bolt:null,ring:null,ln:null,lnP:null,tum:[]};
 const bwHard=()=>Math.min(1,(G.st.bwa|0)/12),bwDm=res=>res==='perfect'?0:res==='good'?25+Math.round(15*bwHard()):55+Math.round(25*bwHard()),BWMAX={warn:26,lock:6,mini:6,resolve:4};
-const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#unw.open,#lbw.open,#jrw.open,#ld,#load');
-const bwCan=()=>T.done&&robots.length>=2&&BW.cool<=0&&W.id!=='tornado'&&!bwBusy();
+const bwBusy=()=>document.querySelector('#setw.open,#rbw.open,#mpw.open,#ulw.open,#xfw.open,#fcw.open,#wxw.open,#bhw.open,#ltw.open,#mcw.open,#unw.open,#lbw.open,#brw.open,#jrw.open,#ld,#load');
+const bwCan=()=>false;
 function bwFlockEnsure(n){while(BW.flock.length<n){const c=mkCrow();c.g.scale.setScalar(1.8);c.g.rotation.order='YXZ';BW.flock.push(c)}}
 function bwSpawnBirds(n){bwFlockEnsure(n);for(let i=0;i<BW.flock.length;i++){const c=BW.flock[i];c.on=i<n;c.g.visible=i<n;if(i<n){const a=Math.random()*6.28;c.g.position.set((MXX()+MNX())/2+Math.cos(a)*70,20+Math.random()*6,Math.sin(a)*70);c.g.rotation.set(0,0,0)}}}
 function bwHideBirds(){for(const c of BW.flock){c.on=false;c.g.visible=false;c.g.rotation.set(0,0,0)}}
@@ -2489,10 +2558,10 @@ function bwStep(dt,time){
  /* flock leaving */
  if(BW.s==='idle'&&BW.out>0){BW.out-=dt;for(const c of BW.flock){if(!c.on)continue;const g=c.g;g.position.y+=6*dt;const l=Math.hypot(g.position.x,g.position.z)||1;g.position.x+=g.position.x/l*9*dt;g.position.z+=g.position.z/l*9*dt;g.rotation.y=Math.atan2(g.position.x,g.position.z);c.wl.rotation.z=Math.sin(time*26+c.ph)*.8;c.wr.rotation.z=-c.wl.rotation.z}if(BW.out<=0)bwHideBirds()}
  /* heat meter + HUD */
- if((fc&3)===0){const show=T.done&&(robots.length>0||BW.s!=='idle'),row=$('bwrow'),w=Math.round(BW.s==='idle'?BW.heat:100),dv=show?'flex':'none';
+ if((fc&3)===0){const show=T.done&&(robots.length>0||FK.s!=='idle'||FK.ic>0),row=$('bwrow'),w=Math.round(FK.s==='idle'?FK.heat:100),dv=show?'flex':'none';
   if(row._d!==dv){row._d=dv;row.style.display=dv}if(row._w!==w){row._w=w;$('bwhb').style.width=w+'%'}
-  row.classList.toggle('hot',BW.heat>=60||BW.s!=='idle');
-  setT('bwhl',BW.s==='warn'?'Birds incoming':BW.s==='lock'?'Lock-on':BW.s==='mini'?'Dodge!':BW.s==='resolve'?'Impact':BW.cool>0&&BW.heat<=0?'Regrouping':BW.heat>=100?'Birds ready':'Bird Heat')}
+  row.classList.toggle('hot',FK.heat>=60||FK.s!=='idle'||FK.ic>0);
+  setT('bwhl',FK.s==='fall'?'Farm Killer!':FK.s==='plane'?'Plane inbound':FK.ic>0?'Infected: '+FK.ic:FK.cool>0&&FK.heat<=0?'Cleaning up':FK.heat>=100?'Killers ready':'Infection Risk')}
  /* idle: heat builds while robots work */
  if(BW.s==='idle'){
   if(T.done&&robots.length>0){if(BW.cool>0)BW.cool-=dt;else{let w=0;for(const r of robots)if(r.st==='Working')w++;BW.heat=Math.min(100,BW.heat+Math.min(w,8)*.4*(1+bwHard())*dt)}}
