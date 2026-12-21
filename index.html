@@ -404,6 +404,8 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 .fvm{display:block;margin:8px auto;max-width:100%;border-radius:10px;background:#efe4c8}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);font-size:12px}
 #fkb{position:fixed;display:none;transform:translate(-50%,-100%);z-index:6;pointer-events:none;text-align:center;min-width:130px}#fkb b{display:block;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;margin-bottom:3px}#fkb s{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.7);text-decoration:none}#fkb i{display:block;height:100%;background:linear-gradient(90deg,#d6452b,#f2a33a);transition:width .12s}
 #brw{position:fixed;inset:0;background:rgba(255,250,238,.82);display:none;align-items:center;justify-content:center;z-index:30}#brw.open{display:flex}#brc{width:min(440px,94vw);max-height:92dvh;overflow:auto;padding:16px;background:#fffdf7;border-radius:20px}#brc h2{margin:0 0 6px;font-size:18px}#brc p{font-size:12px;color:var(--ink2);line-height:1.4;margin:6px 0}#brc select,#brc textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:14px;margin:4px 0;background:#fff;color:var(--ink)}#brc textarea{min-height:110px;resize:vertical}#brc .btn{width:100%;justify-content:center;margin-top:6px}
+#brc label{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}#brc .brc2{display:flex;gap:8px;align-items:center;font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink2);margin-top:10px}.brr{display:flex;gap:8px}.brr>div{flex:1}
+#bpk{position:fixed;inset:0;z-index:80;cursor:crosshair;background:rgba(0,0,0,.08)}#bpb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:81;background:#2b2519;color:#fff;padding:8px 12px;border-radius:14px;font-size:14px;display:flex;gap:10px;align-items:center}#bph{position:fixed;z-index:80;border:3px solid #e8a317;background:rgba(232,163,23,.18);pointer-events:none;border-radius:6px}
 </style></head><body>
 <div id="ld"><div class="ldc"><div class="ldl">Isolated Farm</div><div class="lds">A little island. A big harvest.</div><div class="ldb"><i></i></div><div class="ldt" id="ldt">Tilling the soil</div></div></div>
 <div id="load"><svg viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10c-2.5-.5-4-2.5-4-5 2.5.5 4 2.5 4 5zM12 10c2.5-.5 4-2.5 4-5-2.5.5-4 2.5-4 5z"/><path d="M12 16c-2.5-.5-4-2.5-4-5M12 16c2.5-.5 4-2.5 4-5"/></svg><h1>Isolated Farm</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Starting up...</p></div>
@@ -556,7 +558,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.17',BILL_T=90;
+const VERSION='26.18',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1997,7 +1999,9 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.17',t:'Farm Killers and Bug Reports',d:'December 2026',e:[
+const UPD=[{v:'26.18',t:'Better Bug Reports',d:'December 2026',e:[
+ {k:'add',i:'help',n:'Better bug reports',s:'Choose the kind of problem, where it happened, how bad it is and how often. Point at the broken part of the screen and attach a screenshot of the game view.'}]},
+{v:'26.17',t:'Farm Killers and Bug Reports',d:'December 2026',e:[
  {k:'add',i:'bolt',n:'Farm Killers',s:'Birds Want Work is gone. When Infection Risk fills, a plane drops an infected canister. Tap it before it lands. If it lands, nearby crops get infected, stop paying and spread. Tap infected plots to cleanse them.'},
  {k:'add',i:'help',n:'Bug reports',s:'Report a bug from the three dot menu. Your device info is included so problems get fixed faster.'}]},
 {v:'26.16',t:'Accounts Fixed',d:'December 2026',e:[
@@ -2328,12 +2332,34 @@ function bugDevice(){const n=navigator,c=n.connection||{};let gpu='unknown';try{
  return{userAgent:n.userAgent,platform:n.platform,language:n.language,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,screen:screen.width+'x'+screen.height,viewport:innerWidth+'x'+innerHeight,pixelRatio:devicePixelRatio,orientation:(screen.orientation&&screen.orientation.type)||'',cores:n.hardwareConcurrency,memoryGB:n.deviceMemory,touchPoints:n.maxTouchPoints,network:{type:c.effectiveType,downlink:c.downlink,rtt:c.rtt,saveData:c.saveData},standalone:!!(matchMedia('(display-mode: standalone)').matches||n.standalone),gpu:gpu,online:n.onLine,url:location.origin+location.pathname}}
 function bugGame(){return{version:VERSION,mobileMode:MOB,touch:TOUCHD,lowEnd:LOWDEV,perfMode:PERF,lagLevel:LAGL,fps:Math.round(1/Math.max(.001,fAvg)),renderScale:+curPR.toFixed(2),cash:Math.floor(G.cash),grain:Math.floor(G.grain),rating:rating(),drones:robots.length,plots:act.length,infected:FK.ic,farmKillerState:FK.s,tool:G.tool,tutorial:T.done?'done':T.step,weather:W.id,drawerOpen:drawerOpen,username:G.st.un||null}}
 let _bugT=0;
-function bugOpen(){$('brc').innerHTML='<h2>Report a bug</h2><p>Tell us what went wrong. Your report is sent with your device info (browser, screen size, graphics, game speed), your game version and recent game errors, so we can fix it faster. No passwords or personal files are sent.</p><select id="brk"><option>Bug</option><option>Lag or slow</option><option>Crash or freeze</option><option>Looks wrong or overlaps</option><option>Other</option></select><textarea id="brm" maxlength="1500" placeholder="What happened? What were you doing right before?"></textarea><p id="brs" style="color:var(--warn);font-weight:600"></p><button class="btn primary" id="brgo">Send report</button><button class="btn" id="brx">Cancel</button>';$('brw').classList.add('open')}
-$('brw').onclick=async e=>{if(e.target.id==='brw'||e.target.closest('#brx')){$('brw').classList.remove('open');return}if(!e.target.closest('#brgo'))return;
- const m=$('brm').value.trim(),s=$('brs'),b=$('brgo');if(m.length<3){s.textContent='Please describe the problem.';return}if(Date.now()-_bugT<20000){s.textContent='Please wait a moment before sending another.';return}
+const BUGA=['Farm / 3D view','Shop','Robots panel','Top bar or buttons','Menus (three dots, settings)','Leaderboard or username','Tutorial','Weather or events','Farm Killers','Music or sound','Other'],BUGK=['Bug','Lag or slow','Crash or freeze','Looks wrong or overlaps','Button does not work','Sound or music','Idea or suggestion','Other'];
+let BUGF={k:BUGK[0],a:BUGA[0],s:'Annoying',q:'Sometimes',m:'',shot:true,sel:null};
+const bo=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('');
+function bugOpen(){const f=BUGF;$('brc').innerHTML='<h2>Report a bug</h2><p>Your report is sent with device info (browser, screen size, graphics, game speed), your game version and recent game errors. No passwords or personal files are sent.</p>'+
+ '<label>What kind of problem?</label><select id="brk">'+bo(BUGK,f.k)+'</select><label>Where did it happen?</label><select id="bra">'+bo(BUGA,f.a)+'</select>'+
+ '<div class="brr"><div><label>How bad?</label><select id="brv">'+bo(['Minor','Annoying','Game-breaking'],f.s)+'</select></div><div><label>How often?</label><select id="brq">'+bo(['Once','Sometimes','Every time'],f.q)+'</select></div></div>'+
+ '<label>What happened?</label><textarea id="brm" maxlength="1500" placeholder="What happened? What were you doing right before?">'+sbEsc(f.m)+'</textarea>'+
+ '<button class="btn" id="brpk">'+(f.sel?'Change the selected part':'Point at the problem on screen')+'</button>'+(f.sel?'<p>Selected: <b>'+sbEsc(f.sel.selector.slice(-70))+'</b> <a href="#" id="brrm">remove</a></p>':'')+
+ '<label class="brc2"><input type="checkbox" id="brsh"'+(f.shot?' checked':'')+'> Attach a screenshot of the game view (3D area only)</label><p id="brs" style="color:var(--warn);font-weight:600"></p><button class="btn primary" id="brgo">Send report</button><button class="btn" id="brx">Cancel</button>';$('brw').classList.add('open')}
+function bugRead(){BUGF.k=$('brk').value;BUGF.a=$('bra').value;BUGF.s=$('brv').value;BUGF.q=$('brq').value;BUGF.m=$('brm').value;BUGF.shot=$('brsh').checked}
+function bugSel(el,x,y){const path=[];let o=el;for(let i=0;o&&o.nodeType===1&&i<5;i++){let s=o.tagName.toLowerCase();if(o.id){s+='#'+o.id;path.unshift(s);break}const c=(typeof o.className==='string'&&o.className.trim())?o.className.trim().split(/\s+/).slice(0,3).join('.'):'';if(c)s+='.'+c;path.unshift(s);o=o.parentElement}
+ const r=el.getBoundingClientRect(),q={selector:path.join(' > '),tag:el.tagName.toLowerCase(),id:el.id||null,text:String(el.innerText||el.getAttribute('aria-label')||el.title||'').trim().slice(0,80),rect:[r.left,r.top,r.width,r.height].map(Math.round),tap:[Math.round(x),Math.round(y)],viewport:innerWidth+'x'+innerHeight};
+ if(el===cv){try{const pl=pick({clientX:x,clientY:y});if(pl)q.plot={gx:pl.gx,gz:pl.gz,stage:pl.stage,crop:pl.crop,infected:!!pl.inf};_sT=0;const sk=strAt({clientX:x,clientY:y});if(sk)q.structure=sk}catch(e){}}return q}
+function bugPick(){const ov=document.createElement('div'),bar=document.createElement('div'),hl=document.createElement('div');ov.id='bpk';bar.id='bpb';hl.id='bph';bar.innerHTML='<span>Tap the part with the problem</span><button class="btn" id="bpc" style="min-height:32px">Cancel</button>';document.body.append(ov,hl,bar);
+ const under=(x,y)=>{ov.style.display='none';bar.style.display='none';const e=document.elementFromPoint(x,y);ov.style.display='';bar.style.display='';return e},done=()=>{ov.remove();bar.remove();hl.remove();bugOpen()};
+ ov.addEventListener('pointermove',e=>{const el=under(e.clientX,e.clientY);if(!el)return;const r=el.getBoundingClientRect();Object.assign(hl.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})});
+ ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const el=under(e.clientX,e.clientY);if(el)BUGF.sel=bugSel(el,e.clientX,e.clientY);done()});bar.querySelector('#bpc').onclick=done}
+function bugShot(){try{ren.render(scene,cam);const c=ren.domElement,w=Math.min(640,c.width),h=Math.round(c.height*w/c.width),t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,0,0,w,h);return t.toDataURL('image/jpeg',.55)}catch(e){return null}}
+$('brw').onclick=async e=>{if(e.target.id==='brw'||e.target.closest('#brx')){$('brw').classList.remove('open');return}
+ if(e.target.closest('#brrm')){e.preventDefault();bugRead();BUGF.sel=null;bugOpen();return}
+ if(e.target.closest('#brpk')){bugRead();$('brw').classList.remove('open');bugPick();return}
+ if(!e.target.closest('#brgo'))return;bugRead();const m=BUGF.m.trim(),s=$('brs'),b=$('brgo');
+ if(m.length<3){s.textContent='Please describe the problem.';return}if(Date.now()-_bugT<20000){s.textContent='Please wait a moment before sending another.';return}
  b.disabled=true;s.style.color='var(--ink2)';s.textContent='Sending...';
  try{let id=localStorage.getItem('farm-did');if(!id){id=sbSecret()+sbSecret();localStorage.setItem('farm-did',id)}
-  await sbRpc('submit_bug_report',{p_device_id:id,p_username:G.st.un||null,p_category:$('brk').value,p_message:m,p_version:VERSION,p_device:bugDevice(),p_game:bugGame(),p_errors:BUGLOG});_bugT=Date.now();$('brw').classList.remove('open');toast('Thanks! Your report was sent.')}
+  const shot=BUGF.shot?bugShot():null;
+  await sbRpc('submit_bug_report',{p_device_id:id,p_username:G.st.un||null,p_category:BUGF.k,p_message:m,p_version:VERSION,p_device:bugDevice(),p_game:bugGame(),p_errors:BUGLOG,p_severity:BUGF.s,p_area:BUGF.a,p_frequency:BUGF.q,p_selector:BUGF.sel,p_screenshot:shot});
+  _bugT=Date.now();BUGF.m='';BUGF.sel=null;$('brw').classList.remove('open');toast('Thanks! Your report was sent.')}
  catch(err){b.disabled=false;s.style.color='var(--warn)';s.textContent=err.status===400?'Too many reports for now. Please try again later.':'Could not send. Check your connection and try again.'}};
 $('bugb').onclick=()=>{$('more').classList.remove('open');bugOpen()};
 

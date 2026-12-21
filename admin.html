@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Isolated Farm - Bug Reports</title>
+<style>
+:root{--ink:#2b2519;--mut:#8f856c;--line:rgba(140,108,50,.25);--acc:#c98a0a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#fffdf8;color:var(--ink);padding:14px;max-width:820px;margin:auto}
+h1{font-size:20px;margin:6px 0 12px}input,button,select{font:inherit}input{padding:9px 11px;border:1px solid var(--line);border-radius:10px;width:100%}
+button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}button.p{background:linear-gradient(#f0b73a,#d99a14);border-color:#c98a0a;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1 1 auto}.tabs button.on{background:#f5ecd6;border-color:var(--acc);font-weight:700}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}.card.fixed{opacity:.6}
+.h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#f5ecd6;font-size:12px;font-weight:700;color:#7a5a10}.tag.gb{background:#fde0da;color:#a82a14}.tag.an{background:#fff0cc}
+.msg{margin:8px 0;white-space:pre-wrap;word-break:break-word}pre{background:#f7f2e4;padding:8px;border-radius:8px;overflow:auto;font-size:12px;max-height:260px}img{max-width:100%;border-radius:8px;margin-top:6px}details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-weight:700}#st{color:var(--mut);font-size:13px}
+</style></head><body>
+<h1>Isolated Farm - Bug Reports</h1>
+<div id="login"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"><div class="row"><button class="p" id="go">Open</button></div><p id="err" style="color:#a82a14"></p></div>
+<div id="app" style="display:none">
+ <div class="row tabs"><button data-s="new" class="on">New</button><button data-s="fixed">Fixed</button><button data-s="">All</button></div>
+ <div class="row"><button class="p" id="all">Copy all shown (to paste to Claude)</button><button id="rf">Refresh</button><button id="out">Log out</button></div>
+ <div id="st"></div><div id="list"></div>
+</div>
+<script>
+const URL_='https://ltobrnsbyuuhwruvevfl.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0b2JybnNieXV1aHdydXZldmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODY3NDIsImV4cCI6MjExMzM2Mjc0Mn0.4Oe6l8qAXnoQk94PO0vWAkmD8FMA9aquwqNzGnCNlsQ';
+const $=id=>document.getElementById(id);let pw=sessionStorage.getItem('adm')||'',tab='new',R=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(f,a){const r=await fetch(URL_+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+function fmt(r){const d=r.device||{},g=r.game||{},s=r.selector;
+ return ['BUG REPORT #'+r.id+' ('+new Date(r.created_at).toLocaleString()+')','Type: '+r.category+' | Area: '+(r.area||'-')+' | Severity: '+(r.severity||'-')+' | How often: '+(r.frequency||'-'),'Player: '+(r.username||'anonymous')+' | Game version: '+(r.game_version||'?'),'','Message: '+r.message,'',
+ s?'Selected on screen: '+s.selector+(s.text?' ("'+s.text+'")':'')+' rect '+JSON.stringify(s.rect)+' tap '+JSON.stringify(s.tap)+(s.plot?' plot '+JSON.stringify(s.plot):'')+(s.structure?' structure '+s.structure:''):'Selected on screen: none','',
+ 'Device: '+JSON.stringify(d),'Game: '+JSON.stringify(g),'Recent errors: '+JSON.stringify(r.errors||[]),r.has_shot?'(has a screenshot, open admin page to view)':''].join('\n')}
+function draw(){$('st').textContent=R.length+' report'+(R.length===1?'':'s');$('list').innerHTML=R.map(r=>{const sv=r.severity==='Game-breaking'?'gb':r.severity==='Annoying'?'an':'';
+ return '<div class="card'+(r.status==='fixed'?' fixed':'')+'" data-id="'+r.id+'"><div class="h"><span><span class="tag '+sv+'">'+esc(r.severity||'-')+'</span> <span class="tag">'+esc(r.category)+'</span> '+esc(r.area||'')+'</span><span>#'+r.id+' | '+new Date(r.created_at).toLocaleString()+'</span></div>'+
+ '<div class="msg">'+esc(r.message)+'</div><div class="h"><span>'+esc(r.username||'anonymous')+' | v'+esc(r.game_version||'?')+' | '+esc(r.frequency||'')+'</span></div>'+
+ '<details><summary>Details</summary><pre>'+esc(fmt(r))+'</pre>'+(r.has_shot?'<button data-a="shot">Show screenshot</button><div class="shot"></div>':'')+'</details>'+
+ '<div class="row"><button data-a="copy" class="p">Copy report</button><button data-a="'+(r.status==='fixed'?'reopen':'fix')+'">'+(r.status==='fixed'?'Reopen':'Mark fixed')+'</button><button data-a="del">Delete</button></div></div>'}).join('')||'<p>No reports here.</p>'}
+async function load(){try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');return}
+ $('login').style.display='none';$('app').style.display='';R=j.reports;draw()}catch(e){$('err').textContent='Could not reach the server.'}}
+$('go').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('adm',pw);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('adm');pw='';location.reload()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
+const cp=async t=>{try{await navigator.clipboard.writeText(t);$('st').textContent='Copied!'}catch(e){prompt('Copy this:',t)}};
+$('all').onclick=()=>cp(R.map(fmt).join('\n\n----------\n\n'));
+$('list').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=b.closest('.card'),id=+c.dataset.id,a=b.dataset.a,r=R.find(x=>x.id===id);
+ if(a==='copy')cp(fmt(r));else if(a==='fix'||a==='reopen'){await rpc('admin_set_status',{p_key:pw,p_id:id,p_status:a==='fix'?'fixed':'new'});load()}
+ else if(a==='del'){if(confirm('Delete report #'+id+'?')){await rpc('admin_delete',{p_key:pw,p_id:id});load()}}
+ else if(a==='shot'){const j=await rpc('admin_report_shot',{p_key:pw,p_id:id});c.querySelector('.shot').innerHTML=j.shot?'<img src="'+j.shot+'">':'No screenshot'}};
+if(pw)load();setInterval(()=>{if(pw&&!document.hidden)load()},60000);
+</script></body></html>
