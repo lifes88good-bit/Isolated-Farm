@@ -568,7 +568,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.28',BILL_T=90;
+const VERSION='27.0',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1271,7 +1271,7 @@ setInterval(()=>{if($('wxw').classList.contains('open'))renderWx();const q=W.q||
 let fullT=0;function fullCue(){const t=performance.now();if(t-fullT<600)return;fullT=t;toast('Silo full: sell grain or upgrade storage');pulse('grain')}
 function kick(p){p.sv=-4.5;p.rst=0}
 let combo=0,comboT=0;
-function applyTool(p,tool,vol){const ok=applyTool0(p,tool,vol);if(ok&&vol==null){combo++;comboT=2.5}return ok}
+function applyTool(p,tool,vol){const ok=applyTool0(p,tool,vol);if(ok&&vol==null){dTick('hand',1);combo++;comboT=2.5}return ok}
 function applyTool0(p,tool,vol){
  if(p.inf){if(vol!=null)return false;fkCleanse(p);return true}
  if(p.rub>0){if(vol==null&&performance.now()-wCue>1200){wCue=performance.now();toast('Rubble: this plot is blocked for '+Math.ceil(p.rub)+'s')}return false}
@@ -1634,7 +1634,7 @@ function settle(){if(G.owed>0&&G.cash>=1){const p=Math.min(G.owed,Math.floor(G.c
 function onBot(t,hv){addRobot(t,hv);if(G.lvl.harv+G.lvl.plant+G.lvl.heavy===1){G.bt=BILL_T;toast('Drones are leased: Skyward Drone Leasing bills you every '+BILL_T+' seconds')}if(G.lvl.dock)buildStructs()}
 setInterval(settle,500);
 function sell(au){
- const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round((Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price()))*(1+.05*frN()));dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;sfx('sell');G.st.s=1;if(!au)note('sell');
+ const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round((Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price()))*(1+.05*frN()));dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;dTick('sales',1);dTick('earn',earn);sfx('sell');G.st.s=1;if(!au)note('sell');
  const a=$('sell').getBoundingClientRect(),b=$('cash').getBoundingClientRect();
  popupXY('+$'+earn,a.left+a.width/2,a.top+a.height+18);
  for(let i=0;i<9;i++){const c=document.createElement('div');c.className='coin';
@@ -2019,7 +2019,13 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.28',t:'The Frontier',d:'December 2026',e:[
+const UPD=[{v:'27.0',t:'The Big Revamp',d:'December 2026',e:[
+ {k:'add',i:'star',n:'Daily tasks',s:'Three tasks each day with cash rewards, in the three dot menu.'},
+ {k:'chg',i:'swap',n:'New look',s:'Bolder panels and buttons across the game.'},
+ {k:'chg',i:'bolt',n:'Drone lease bills removed',s:'Drones no longer charge you. Fleet Contract left the shop.'},
+ {k:'chg',i:'expand',n:'Frontier lands upgraded',s:'Discovered lands now have trees.'},
+ {k:'fix',i:'help',n:'Phone menu',s:'The menu no longer runs off the screen.'}]},
+{v:'26.28',t:'The Frontier',d:'December 2026',e:[
  {k:'add',i:'star',n:'Explore the Frontier',s:'Open Explore in the three dot menu to discover five new lands. Each one boosts your sales.'},
  {k:'add',i:'bolt',n:'Smoother on phones',s:'Lighter graphics in Performance Mode, and less work while menus are open.'},
  {k:'chg',i:'swap',n:'Menu and loading',s:'The phone menu now has two columns, and returning players load faster.'}]},
@@ -2511,8 +2517,9 @@ $('lbb').onclick=()=>{$('more').classList.remove('open');lbOpen()};
 /* ===== Frontier ===== */
 const FRN=[['Windy Meadow',200,2000,0x7fa33a],['Old Orchard',600,12000,0xc9863c],['Crystal Lake',1200,50000,0x5fb4d6],['Ember Ridge',2200,200000,0xb5533a],['Starfall Isle',3500,750000,0x7d6ac8]];
 const frN=()=>Math.min(FRN.length,(G.rb&&G.rb.ex)|0),frG=new THREE.Group();scene.add(frG);
+function frDeco(g,i){const add=(geo,c,x,y,z)=>{const q=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));q.position.set(x,y,z);g.add(q)};for(let j=0;j<5;j++){const a=j*1.26+i,x=Math.cos(a)*1.9,z=Math.sin(a)*1.9;add(new THREE.CylinderGeometry(.12,.16,.7,6),0x7a5a32,x,.7,z);add(new THREE.ConeGeometry(.55,1.2,7),j%2?0x4f8a3a:FRN[i][3],x,1.6,z)}}
 function frBuild(){while(frG.children.length<frN()){const i=frG.children.length,g=new THREE.Group(),m=(geo,c,y)=>{const q=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));q.position.y=y;g.add(q);return q};
-  m(new THREE.CylinderGeometry(3,2.6,.7,9),FRN[i][3],0);m(new THREE.ConeGeometry(2.6,3,9),0xb89a6a,-1.85).rotation.x=Math.PI;m(new THREE.ConeGeometry(.9,2.2,7),FRN[i][3],1.4);frG.add(g)}
+  m(new THREE.CylinderGeometry(3,2.6,.7,9),FRN[i][3],0);m(new THREE.ConeGeometry(2.6,3,9),0xb89a6a,-1.85).rotation.x=Math.PI;m(new THREE.ConeGeometry(.9,2.2,7),FRN[i][3],1.4);frDeco(g,i);frG.add(g)}
  const R=DIMS[G.lvl.exp][0]*STEP/2+12;frG.children.forEach((g,i)=>{const a=-2.6+i*.55;g.position.set(Math.cos(a)*(R+(G.lvl.isl?MXX():0)),-1,Math.sin(a)*R)})}
 const frW=document.createElement('div');frW.id='frw';document.body.appendChild(frW);
 function frRender(){const n=frN(),R=rating();frW.innerHTML='<div class="card"><h2>Explore the Frontier</h2><p>Discover lands in order. Each adds +5% to every sale. Now +'+n*5+'%.</p>'+FRN.map((f,i)=>'<div class="frr"><span><b>'+(i>n?'Unknown land':f[0])+'</b><small>'+(i<n?'Discovered':'Rating '+Math.min(R,f[1])+' / '+f[1]+' | $'+f[2].toLocaleString())+'</small></span>'+(i===n?'<button class="btn primary" data-go="1"'+(R<f[1]||G.cash<f[2]?' disabled style="opacity:.5"':'')+'>Explore</button>':'')+'</div>').join('')+'<button class="btn" data-x="1" style="width:100%;justify-content:center">Close</button></div>'}
@@ -2520,6 +2527,27 @@ frW.onclick=e=>{if(e.target===frW||e.target.closest('[data-x]')){frW.classList.r
 {const b=document.createElement('button');b.className='btn sq';b.id='frb';b.title='Explore';b.innerHTML='<i class="si">'+ic('expand')+'</i>';$('more').insertBefore(b,$('setb'));b.onclick=()=>{$('more').classList.remove('open');frRender();frW.classList.add('open')}}
 {const c=document.createElement('style');c.textContent='#frw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0004}#frw.open{display:flex}#frw .card{width:min(380px,92vw);max-height:90dvh;overflow:auto;padding:14px;background:#fffdf7}.frr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #8c6c3233}.frr small{display:block;color:#8f856c}.mob #more.open{display:grid;grid-template-columns:1fr 1fr;min-width:min(320px,90vw)}body.perf *{backdrop-filter:none!important}';document.head.appendChild(c)}
 frBuild();setInterval(frBuild,3000);
+
+/* ===== v27 revamp ===== */
+{const i=SHOP.findIndex(x=>x.k==='fleet');if(i>=0)SHOP.splice(i,1);G.owed=0;billAmt=()=>0;stepBill=()=>{G.owed=0};
+ const o=onBot;onBot=(t,h)=>{const q=toast;toast=m=>{if(!/lease/i.test(m))q(m)};try{o(t,h)}finally{toast=q}};
+ for(const x of SHOP)if(/^(harv|plant|heavy)$/.test(x.k)){const k=x.k;x.st=()=>'Owned: '+G.lvl[k]}}
+const DQ=[['hand','Work plots by hand',()=>40],['sales','Sell your harvest',()=>5],['earn','Earn cash from sales',()=>2000*(1+G.lvl.exp)]];
+function day(){const d=new Date().toDateString();if(!G.st.day||G.st.day.d!==d)G.st.day={d,hand:0,sales:0,earn:0,got:{}};return G.st.day}
+function dTick(k,n){if(!VISIT)day()[k]+=n}
+const dRew=()=>Math.max(500,Math.round(rating()*3));
+const dqW=document.createElement('div');dqW.id='dqw';document.body.appendChild(dqW);
+function dqRender(){const d=day();dqW.innerHTML='<div class="card"><h2>Daily Tasks</h2><p>New tasks every day.</p>'+DQ.map(([k,n,t])=>{const T=t(),v=Math.min(T,Math.floor(d[k]));return'<div class="frr"><span><b>'+n+'</b><small>'+v.toLocaleString()+' / '+T.toLocaleString()+' | Reward $'+dRew().toLocaleString()+'</small></span>'+(d.got[k]?'<b>Done</b>':'<button class="btn primary" data-c="'+k+'"'+(v<T?' disabled style="opacity:.5"':'')+'>Claim</button>')+'</div>'}).join('')+'<button class="btn" data-x="1" style="width:100%;justify-content:center">Close</button></div>'}
+dqW.onclick=e=>{if(e.target===dqW||e.target.closest('[data-x]')){dqW.classList.remove('open');return}const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c,d=day(),q=DQ.find(a=>a[0]===k);if(d.got[k]||d[k]<q[2]())return;d.got[k]=1;G.cash+=dRew();sfx('sell');save();dqRender()};
+{const b=document.createElement('button');b.className='btn sq';b.title='Daily tasks';b.innerHTML='<i class="si">'+ic('star')+'</i>';$('more').insertBefore(b,$('setb'));b.onclick=()=>{$('more').classList.remove('open');dqRender();dqW.classList.add('open')}}
+{const c=document.createElement('style');c.textContent=`#dqw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0004}#dqw.open{display:flex}#dqw .card{width:min(380px,92vw);max-height:90dvh;overflow:auto;padding:14px;background:#fffdf7}
+.mob #more{right:auto;left:0}
+:root{--ink:#24301c;--line:rgba(61,91,38,.35)}
+.card,#bar,#hud .stats,#wx{border:2px solid #4d6b2f!important;box-shadow:0 4px 0 #3b5323,0 10px 24px #0002!important;background:#fbf7e6!important}
+.btn{border:2px solid #4d6b2f!important;box-shadow:0 3px 0 #3b5323!important}
+.btn:active,.tool:active{translate:0 2px}
+.btn.primary{background:linear-gradient(180deg,#8fc24a,#5f8f2c)!important;color:#fff!important;text-shadow:0 1px 1px #0006!important}
+.tool.on{background:linear-gradient(180deg,#ffd75e,#eaa91c)!important;border:2px solid #7a5204!important}`;document.head.appendChild(c)}
 
 /* ===== structure hover tips ===== */
 let _sT=0,_sK=null;
