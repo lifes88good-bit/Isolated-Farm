@@ -12,7 +12,7 @@ button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;backgrou
 <h1>Isolated Farm - Bug Reports</h1>
 <div id="login"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"><div class="row"><button class="p" id="go">Open</button></div><p id="err" style="color:#a82a14"></p></div>
 <div id="app" style="display:none">
- <div class="row tabs"><button data-s="new" class="on">New</button><button data-s="fixed">Fixed</button><button data-s="">All</button></div>
+ <div class="row tabs"><button data-s="new" class="on">New</button><button data-s="fixed">Fixed</button><button data-s="">All</button><button data-s="players">Players</button></div>
  <div class="row"><button class="p" id="all">Copy all shown (to paste to Claude)</button><button id="rf">Refresh</button><button id="out">Log out</button></div>
  <div id="st"></div><div id="list"></div>
 </div>
@@ -30,14 +30,17 @@ function draw(){$('st').textContent=R.length+' report'+(R.length===1?'':'s');$('
  '<div class="msg">'+esc(r.message)+'</div><div class="h"><span>'+esc(r.username||'anonymous')+' | v'+esc(r.game_version||'?')+' | '+esc(r.frequency||'')+'</span></div>'+
  '<details><summary>Details</summary><pre>'+esc(fmt(r))+'</pre>'+(r.has_shot?'<button data-a="shot">Show screenshot</button><div class="shot"></div>':'')+'</details>'+
  '<div class="row"><button data-a="copy" class="p">Copy report</button><button data-a="'+(r.status==='fixed'?'reopen':'fix')+'">'+(r.status==='fixed'?'Reopen':'Mark fixed')+'</button><button data-a="del">Delete</button></div></div>'}).join('')||'<p>No reports here.</p>'}
-async function load(){try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');pw='';return}
+async function loadP(){const j=await rpc('admin_players',{p_key:pw});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';pw='';sessionStorage.removeItem('adm');return}
+ $('login').style.display='none';$('app').style.display='';$('st').textContent=j.players.length+' players';
+ $('list').innerHTML=j.players.map(p=>'<div class="card" data-u="'+esc(p.username)+'"><div class="h"><b style="font-size:15px;color:var(--ink)">'+esc(p.username)+'</b><span>$'+Number(p.cash).toLocaleString()+' | rating '+p.rating+'</span></div>'+(p.banned?'<div class="msg"><span class="tag gb">BANNED</span> '+(p.until?'until '+new Date(p.until).toLocaleString():'permanently')+(p.reason?' - '+esc(p.reason):'')+'</div><div class="row"><button data-a="unban">Unban</button></div>':'<div class="row"><select class="dur"><option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option><option value="">Permanent</option></select><input class="why" placeholder="Reason (player sees this)"><button data-a="ban" class="p">Ban</button></div>')+'</div>').join('')||'<p>No players yet.</p>'}
+async function load(){if(tab==='players'){try{if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&$('app').style.display!=='none')return;await loadP()}catch(e){$('err').textContent='Could not reach the server.'}return}try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');pw='';return}
  $('login').style.display='none';$('app').style.display='';R=j.reports;draw()}catch(e){$('err').textContent='Could not reach the server.'}}
 $('go').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('adm',pw);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('adm');pw='';location.reload()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));load()};
 const cp=async t=>{try{await navigator.clipboard.writeText(t);$('st').textContent='Copied!'}catch(e){prompt('Copy this:',t)}};
 $('all').onclick=()=>cp(R.map(fmt).join('\n\n----------\n\n'));
-$('list').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=b.closest('.card'),id=+c.dataset.id,a=b.dataset.a,r=R.find(x=>x.id===id);
+$('list').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=b.closest('.card');if(b.dataset.a==='ban'){const h=c.querySelector('.dur').value;if(confirm('Ban '+c.dataset.u+'?')){await rpc('admin_ban',{p_key:pw,p_username:c.dataset.u,p_hours:h?+h:null,p_reason:c.querySelector('.why').value});b.blur();loadP()}return}if(b.dataset.a==='unban'){await rpc('admin_unban',{p_key:pw,p_username:c.dataset.u});loadP();return}const id=+c.dataset.id,a=b.dataset.a,r=R.find(x=>x.id===id);
  if(a==='copy')cp(fmt(r));else if(a==='fix'||a==='reopen'){await rpc('admin_set_status',{p_key:pw,p_id:id,p_status:a==='fix'?'fixed':'new'});load()}
  else if(a==='del'){if(confirm('Delete report #'+id+'?')){await rpc('admin_delete',{p_key:pw,p_id:id});load()}}
  else if(a==='shot'){const j=await rpc('admin_report_shot',{p_key:pw,p_id:id});c.querySelector('.shot').innerHTML=j.shot?'<img src="'+j.shot+'">':'No screenshot'}};
