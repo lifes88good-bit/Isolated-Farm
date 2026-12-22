@@ -389,7 +389,7 @@ body{font-family:'Inter','SF Pro Display',system-ui,-apple-system,'Segoe UI',Rob
 #stip{position:fixed;pointer-events:none;display:none;padding:9px 12px;font-size:12px;line-height:1.45;width:220px;z-index:7}#stip b{display:block;font-size:13px}#stip span{display:block;margin-top:3px;color:var(--ink2)}
 
 .stats{overflow:hidden}.stat{background:transparent!important;box-shadow:none!important}
-#hud{z-index:1}#more{max-height:calc(100dvh - 140px);overflow-y:auto;z-index:20}
+#hud{z-index:1}#more{max-height:calc(100dvh - 140px);overflow-y:auto;z-index:20}#hud #more .btn{width:100%!important;flex:none;justify-content:center!important;gap:8px}.lbr.can .lbu::after{content:'Visit';margin-left:8px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#f5ecd6;color:#7a4e04}
 #dng{left:50%!important;right:auto!important;width:min(540px,94vw)!important;margin-left:calc(min(540px,94vw)/-2)!important;padding:10px 14px!important;border-radius:18px!important;display:flex;align-items:center;gap:12px;overflow:hidden;color:#fff!important;font-size:16px!important;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.3)!important;background:var(--dg,linear-gradient(135deg,#d6452b,#a82a14))!important;z-index:35;transform:translateX(130vw)}
 #dng.show{animation:dgx 4.4s cubic-bezier(.2,.9,.2,1) forwards!important}
 @keyframes dgx{0%{transform:translateX(130vw)}12%{transform:translateX(0)}15%{transform:translateX(-8px)}18%{transform:translateX(0)}88%{transform:translateX(0)}100%{transform:translateX(-130vw)}}
@@ -568,7 +568,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.26',BILL_T=90;
+const VERSION='26.27',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -2019,7 +2019,11 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.26',t:'Farm Visits',d:'December 2026',e:[
+const UPD=[{v:'26.27',t:'Menu and Visit Fixes',d:'December 2026',e:[
+ {k:'fix',i:'help',n:'Menu on phones',s:'Icons and text in the three dot menu are centered.'},
+ {k:'fix',i:'medal',n:'Farm visits',s:'Random visits only pick farms that are ready. Other farms become ready after their owner next plays.'},
+ {k:'chg',i:'swap',n:'Visit labels',s:'The leaderboard marks which farms you can visit.'}]},
+{v:'26.26',t:'Farm Visits',d:'December 2026',e:[
  {k:'add',i:'medal',n:'Visit farms',s:'Tap a player on the leaderboard to walk around their real farm, or visit a random one. Hidden farms stay private.'},
  {k:'add',i:'help',n:'Fair play checks',s:'Unusual jumps in cash are now sent to the developer for review.'},
  {k:'chg',i:'swap',n:'Leaderboard search',s:'Find any player in the list by name.'}]},
@@ -2481,16 +2485,17 @@ async function lbLoad(silent){const col=LBC[LBT][1],fm=LBC[LBT][2],L=$('lbl');if
  try{await sbPublish().catch(()=>{});let rows=await sbRest('farms?select=username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50');const mine=(G.st.un||'').toLowerCase(),me=sbSnap();
   rows=rows.map(r=>r.username.toLowerCase()===mine?Object.assign({},r,{cash:me.p_cash,rating:me.p_rating,rank:me.p_rank,robots:me.p_robots,islands:me.p_islands}):r).sort((a,b)=>(b[col]-a[col])||a.username.localeCompare(b.username));
   L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(r.username.toLowerCase()===mine?' me':'')+'" data-u="'+sbEsc(r.username)+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';lbFilter();
+  sbRest('farms?select=username&snapshot=not.is.null&limit=1000').then(v=>{const n=new Set(v.map(x=>x.username));L.querySelectorAll('.lbr').forEach(b=>b.classList.toggle('can',n.has(b.dataset.u)))}).catch(()=>{});
   const rr=await sbRest('farms?select=username&'+col+'=gt.'+me['p_'+col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0&&$('lbme'))$('lbme').innerHTML=G.st.hid?'<b>Your farm is hidden from others.</b>':'Your position: <b>#'+(tot+1)+'</b>';
   if($('lbup'))$('lbup').textContent=rows.length+' players | updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
  catch(e){if(!silent)L.innerHTML='<p>Could not load the leaderboard. Check your connection.</p>'}}
 setInterval(()=>{if($('lbw').classList.contains('open')&&$('lbl')&&!document.hidden)lbLoad(true)},15000);
 async function lbView(name){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';
- try{const r=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&select=username,cash,rating,rank,robots,islands,updated_at'))[0];if(!r)throw 0;const R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
-  c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+'<button class="btn primary" data-v="'+sbEsc(r.username)+'" style="width:100%;justify-content:center;margin-top:10px">Visit farm</button><button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
+ try{const r=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&select=username,cash,rating,rank,robots,islands,updated_at'))[0];if(!r)throw 0;const can=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&snapshot=not.is.null&select=username')).length,R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
+  c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+(can?'<button class="btn primary" data-v="'+sbEsc(r.username)+'" style="width:100%;justify-content:center;margin-top:10px">Visit farm</button>':'<p>This farm can be visited after its owner next plays.</p>')+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
  catch(e){c.innerHTML='<p>Could not load this farm.</p><button class="btn" data-b="1" style="width:100%;justify-content:center">Back</button>'}}
 $('lbw').onclick=e=>{const vb=e.target.closest('[data-v]');if(vb){visitFarm(vb.dataset.v);return}
- if(e.target.closest('[data-r]')){const l=[...document.querySelectorAll('#lbl .lbr:not(.me)')];if(l.length)visitFarm(l[(Math.random()*l.length)|0].dataset.u);else toast('No other farms yet');return}
+ if(e.target.closest('[data-r]')){sbRest('farms?select=username&snapshot=not.is.null&limit=1000').then(v=>{const l=v.filter(x=>x.username!==G.st.un);if(l.length)visitFarm(l[(Math.random()*l.length)|0].username);else toast('No other farms can be visited yet')}).catch(()=>toast('Could not reach the server'));return}
  if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}
  if(e.target.closest('[data-h]')){const h=!G.st.hid;sbRpc('farm_set_hidden',{p_username:G.st.un,p_secret:G.st.sec,p_hidden:h}).then(ok=>{if(ok){G.st.hid=h;save();toast(h?'Your farm is now hidden from others':'Your farm is now shown on the leaderboard');lbOpen()}else toast('Could not change it')}).catch(()=>toast('Could not reach the server'));return}
  if(e.target.closest('[data-a]')){e.preventDefault();$('lbac').innerHTML='Recovery code: <b>'+sbEsc(G.st.sec||'')+'</b>';return}
