@@ -568,7 +568,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.25',BILL_T=90;
+const VERSION='26.26',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1971,6 +1971,16 @@ function tutHighlights(time){
 /* ===== SETTINGS, SAVE / LOAD ===== */
 const KEY='isolated-farm-v20',OLD=['isolated-farm-v19','isolated-farm-v18','isolated-farm-v17','isolated-farm-v16','isolated-farm-v15','isolated-farm-v14','isolated-farm-v13','isolated-farm-v12','isolated-farm-v11','isolated-farm-v10','isolated-farm-v9','isolated-farm-v8','isolated-farm-v7','isolated-farm-v6','isolated-farm-v5','isolated-farm-v4'];let resetArmed=0;
 var _sv=0;function save(){if(window.__noSave||_sv)return;_sv=setTimeout(()=>{_sv=0;if(window.requestIdleCallback)requestIdleCallback(()=>saveNow(),{timeout:2500});else saveNow()},3500)}
+const VISIT=(()=>{try{const v=JSON.parse(sessionStorage.getItem('farm-visit'));sessionStorage.removeItem('farm-visit');if(v)window.__noSave=true;return v}catch(e){return null}})();
+function vClean(x,d){if(typeof x==='number')return isFinite(x)?x:0;if(typeof x==='boolean')return x;if(typeof x==='string')return /^[A-Za-z0-9_]{0,24}$/.test(x)?x:'';if(!x||typeof x!=='object'||d>5)return null;if(Array.isArray(x))return x.slice(0,1500).map(v=>vClean(v,d+1));const o={};for(const k of Object.keys(x).slice(0,200))if(/^[A-Za-z0-9_]{1,24}$/.test(k)&&k!=='__proto__')o[k]=vClean(x[k],d+1);return o}
+function vSnap(){const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return null;const o={};for(const k of['v','p','c','g','l','cr','il','ip','cs','rd','w','md'])if(s[k]!=null)o[k]=s[k];return o}
+async function visitFarm(name){try{const r=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&select=snapshot'))[0];if(!r||!r.snapshot){toast('This farm cannot be visited yet');return}
+ const f=vClean(r.snapshot,0);for(const k in f.l||{})f.l[k]=Math.max(0,Math.min(100,+f.l[k]||0));f.t=[0,1];saveNow();sessionStorage.setItem('farm-visit',JSON.stringify({n:name,s:f}));location.reload()}catch(e){toast('Could not load this farm')}}
+function visitStart(){applyTool=()=>false;tapSpecial=()=>false;document.body.classList.add('visit');
+ const c=document.createElement('style');c.textContent='body.visit>*:not(canvas):not(#vbar):not(#ban){display:none!important}#vbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;display:flex;gap:10px;align-items:center;background:#fffdf8;color:#2b2519;padding:8px 14px;border-radius:14px;box-shadow:0 4px 18px #0003;white-space:nowrap}';document.head.appendChild(c);
+ const b=document.createElement('div');b.id='vbar';b.innerHTML='<b></b><button class="btn primary" style="margin:0">Back home</button>';b.firstChild.textContent='Visiting '+VISIT.n;b.lastChild.onclick=()=>location.reload();document.body.appendChild(b);
+ addEventListener('keydown',e=>{if(!/^(w|a|s|d|arrow.*)$/i.test(e.key))e.stopImmediatePropagation()},true)}
+let LBQ='';function lbFilter(){document.querySelectorAll('#lbl .lbr').forEach(b=>b.style.display=b.dataset.u.toLowerCase().includes(LBQ)?'':'none')}
 function saveNow(){if(window.__noSave)return;G.st.ts=Date.now();G.st.ir=+(window.__ir||0).toFixed(2);try{localStorage.setItem(KEY,JSON.stringify({c:G.cash,g:G.grain,l:G.lvl,md:G.mode,rp:G.rp,cr:G.crop,ms:G.ms,st:G.st,gd:G.gd,fp:G.fp,fl:G.fl,pm:G.pm,il:G.il,ip:G.ip,w:Math.round((G.water||0)*10)/10,t:[T.step,T.done?1:0],as:$('as').checked,m:muted,ow:Math.round(G.owed),rb:G.rb,cs:G.cos,rd:{harv:robots.filter(r=>botKind(r)==='harv').map(r=>(r.off&&!r.offT)?1:0),plant:robots.filter(r=>botKind(r)==='plant').map(r=>(r.off&&!r.offT)?1:0),heavy:robots.filter(r=>botKind(r)==='heavy').map(r=>(r.off&&!r.offT)?1:0)},fd:G.feed,bt:+G.bt.toFixed(1),v:20,p:plots.map(p=>p.active?[p.stage,+p.growth.toFixed(3),p.crop,p.regrow,p.prev||'',p.rich?1:0,p.gold?1:0]:0)}))}catch(e){}}
 const BASE=Math.floor((ISW-4)/2),ix=(gx,gz)=>(gz+BASE)*GW+gx+BASE;
 function resetPlot(p){p.stage=0;p.growth=0;p.crop='wheat';p.regrow=0;p.hz=false;p.pol=0;p.prev='';p.rot=0;p.rich=0;p.gold=0;p.crow=null;p.tc=-1;p.zk=-1;p.rst=0;p.sq=0;p.sv=0;p.bl=0;p.inf=0;p.fire=0}
@@ -1979,7 +1989,7 @@ function newGame(){
  plots.forEach(resetPlot);[[1,1],[2,1],[1,2],[2,2]].forEach(a=>{const p=plots[ix(a[0],a[1])];p.stage=4;p.growth=1});
  layout(false);plots.forEach(p=>{p.h=plotH(p);p.mat.color.copy(SOIL[p.stage]);p.ap=1;p.mesh.scale.set(1,1,1)});$('as').checked=false;updateCropUI()}
 function load(){
- try{let s=JSON.parse(localStorage.getItem(KEY)),old=0;for(const k of OLD)if(!s)s=JSON.parse(localStorage.getItem(k));if(!s){s=JSON.parse(localStorage.getItem('isolated-farm-v3'));old=1}
+ try{let s=VISIT?VISIT.s:JSON.parse(localStorage.getItem(KEY)),old=0;for(const k of OLD)if(!s)s=JSON.parse(localStorage.getItem(k));if(!s){s=JSON.parse(localStorage.getItem('isolated-farm-v3'));old=1}
   if(!s){s=JSON.parse(localStorage.getItem('golden-acres-v2'));old=2}if(!s)return false;
   G.cash=s.c||0;G.shown=G.cash;G.grain=s.g||0;G.gshown=G.grain;Object.assign(G.lvl,s.l||{});G.mode=s.md||0;G.rp=s.rp||0;G.crop=s.cr||'wheat';G.ms=s.ms||{};G.st=s.st||{};G.gd=Object.assign({mill:0,jam:0,press:0},s.gd||{});G.il=s.il||{};G.ip=s.ip||{};G.fi=100;G.water=s.w==null?60:s.w;G.fp=Object.assign({bread:0,pie:0,oil:0,feast:0},s.fp||{});G.fl=s.fl||[];G.pm=Object.assign({bread:1,pie:1,oil:1,feast:1},s.pm||{});G.owed=+s.ow||0;if(s.rb)G.rb=Object.assign({n:0,sd:0,pk:{},life:0},s.rb);G.feed=s.fd==null?60:s.fd;G.bt=s.bt>0?s.bt:BILL_T;
   if(old===2){T.done=true;G.lvl.exp=0}else if(s.t){T.step=Math.min(s.t[0],TUT.length-1);T.done=!!s.t[1]}
@@ -2009,7 +2019,11 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.25',t:'Privacy and Fair Play',d:'December 2026',e:[
+const UPD=[{v:'26.26',t:'Farm Visits',d:'December 2026',e:[
+ {k:'add',i:'medal',n:'Visit farms',s:'Tap a player on the leaderboard to walk around their real farm, or visit a random one. Hidden farms stay private.'},
+ {k:'add',i:'help',n:'Fair play checks',s:'Unusual jumps in cash are now sent to the developer for review.'},
+ {k:'chg',i:'swap',n:'Leaderboard search',s:'Find any player in the list by name.'}]},
+{v:'26.25',t:'Privacy and Fair Play',d:'December 2026',e:[
  {k:'add',i:'medal',n:'Hide your farm',s:'In the leaderboard, choose whether other players can see your farm.'},
  {k:'chg',i:'help',n:'Suspensions',s:'Take effect within seconds, with a clearer screen. The developer can now also send messages.'}]},
 {v:'26.24',t:'Fair Play and Leaderboard',d:'December 2026',e:[
@@ -2201,7 +2215,7 @@ function adapt(dt){
  else if(fAvg<Math.max(1/56,lagCap()*1.1)&&curPR<PRMAX-.01&&upLock<=0){curPR=Math.min(PRMAX,curPR+.1);ren.setPixelRatio(curPR);ren.setSize(innerWidth,innerHeight)}}
 
 /* ===== MAIN LOOP ===== */
-if(!load())newGame();
+if(!load())newGame();if(VISIT)setTimeout(visitStart,0);
 applyCos(true);sndUI();fillQ();W.nx=W.q[0].id;updateWxUI();setTool('auto');fit(true);renderShop(true);showTut();
 const clock=new THREE.Clock(),portrait=matchMedia('(max-width:900px) and (orientation:portrait)');let time=0,lastCash=G.cash,lastGrain=G.grain,rainT=0,splashT=0,hudH=0;
 const sellLbl=$('sell').lastElementChild;let lastTs=0;
@@ -2319,7 +2333,7 @@ function bnApply(){const b=bnGet();let el=$('ban');
   $('banr').textContent=b.reason?'Reason: '+b.reason:'';let t='Permanent';if(b.end){let s=Math.ceil((b.end-Date.now())/1000);const D=s/86400|0,H=(s%86400)/3600|0,M=(s%3600)/60|0;t=(D?D+'d ':'')+(D||H?H+'h ':'')+M+'m '+(s%60)+'s'}$('bant').textContent=t}
  else{if(b)localStorage.removeItem('farm-ban');if(el)el.remove()}}
 let bnBusy=false;
-async function bnCheck(){if(bnBusy)return;bnBusy=true;try{const u=G.st.un||localStorage.getItem('farm-user')||null,d=bnDid();let r;try{r=await sbRpc('farm_poll',{p_username:u,p_secret:G.st.sec||localStorage.getItem('farm-sec')||null,p_device:d})}catch(x){r=await sbRpc('ban_check',{p_username:u,p_device:d})}
+async function bnCheck(){if(VISIT||bnBusy)return;bnBusy=true;try{const u=G.st.un||localStorage.getItem('farm-user')||null,d=bnDid();let r;try{r=await sbRpc('farm_poll',{p_username:u,p_secret:G.st.sec||localStorage.getItem('farm-sec')||null,p_device:d})}catch(x){r=await sbRpc('ban_check',{p_username:u,p_device:d})}
   if(r&&r.banned)localStorage.setItem('farm-ban',JSON.stringify({reason:r.reason||'',end:r.until?Date.now()+(Date.parse(r.until)-Date.parse(r.now)):0}));else localStorage.removeItem('farm-ban');
   if(r&&typeof r.hidden==='boolean')G.st.hid=r.hidden;if(r&&r.commands&&r.commands.length)devRun(r.commands)}catch(e){}bnBusy=false;bnApply()}
 function devMsg(t){const e=document.createElement('div');e.className='devm';e.innerHTML='<div class="card"><h2>Message from the developer</h2><p></p><button class="btn primary">OK</button></div>';e.querySelector('p').textContent=t;e.querySelector('button').onclick=()=>e.remove();document.body.appendChild(e)}
@@ -2442,7 +2456,7 @@ const sbSnap=()=>({p_cash:Math.max(0,Math.min(9e15,Math.floor(G.cash))),p_rating
 const sbMir=(u,s)=>{try{localStorage.setItem('farm-user',u);localStorage.setItem('farm-sec',s)}catch(e){}},sbClr=()=>{G.st.un=G.st.sec=null;try{localStorage.removeItem('farm-user');localStorage.removeItem('farm-sec')}catch(e){}};
 function sbSecret(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 function sbRestore(){if(!G.st.un||!G.st.sec){try{const u=localStorage.getItem('farm-user'),s=localStorage.getItem('farm-sec');if(u&&s){G.st.un=u;G.st.sec=s}}catch(e){}}}
-async function sbPublish(ka){if(!G.st.un||!G.st.sec)return;await sbRpc('farm_update',Object.assign({p_username:G.st.un,p_secret:G.st.sec},sbSnap()),ka)}
+let snapT=0;async function sbPublish(ka){if(VISIT||!G.st.un||!G.st.sec)return;await sbRpc('farm_update',Object.assign({p_username:G.st.un,p_secret:G.st.sec},sbSnap()),ka);if(!ka&&Date.now()-snapT>60000){snapT=Date.now();const f=vSnap();if(f)sbRpc('farm_snapshot',{p_username:G.st.un,p_secret:G.st.sec,p_snapshot:f}).catch(()=>{})}}
 let unMode='new';
 function unOpen(msg){const nw=unMode==='new';$('unc').innerHTML='<h2>'+(nw?'Choose your farmer name':'Welcome back')+'</h2><p>'+(nw?'Every player needs a unique username. It appears on the leaderboard and cannot be changed later. Use 3 to 16 letters, numbers or underscores.':'Enter your farmer name and the recovery code you saved.')+'</p><input id="unin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username">'+(nw?'':'<input id="unsc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Recovery code">')+'<p id="unmsg" style="color:var(--warn);font-weight:600">'+(msg||'')+'</p><button class="btn primary" id="unok">'+(nw?'Start farming':'Log in')+'</button><button class="btn" id="unsw" style="margin-top:8px">'+(nw?'I already have a name on another device':'Create a new name instead')+'</button>';$('unw').classList.add('open');setTimeout(()=>{const i=$('unin');if(i)i.focus()},150)}
 $('unw').onclick=async e=>{
@@ -2456,26 +2470,28 @@ $('unw').onclick=async e=>{
    $('unc').innerHTML='<h2>You are in, '+sbEsc(v)+'!</h2><p>Save this recovery code. You need it to use your name on another device or if your save is lost.</p><input readonly value="'+sec+'" onclick="this.select()"><button class="btn" id="uncp">Copy code</button><button class="btn primary" id="unfin" style="margin-top:8px">Continue</button>'}
   else{const sc=($('unsc').value||'').trim(),n=await sbRpc('farm_login',{p_username:v,p_secret:sc});if(!n){b.disabled=false;m.textContent='Wrong name or recovery code.';return}G.st.un=n;G.st.sec=sc;sbMir(n,sc);save();$('unw').classList.remove('open');toast('Welcome back, '+n+'!');sbPublish().catch(()=>{})}}
  catch(err){b.disabled=false;m.textContent=err.status===409?'That name is taken. Try another, or log in if it is yours.':'Could not reach the server. Check your connection and try again.'}};
-async function sbInit(){sbRestore();if(G.st.un&&G.st.sec){try{const n=await sbRpc('farm_login',{p_username:G.st.un,p_secret:G.st.sec});if(n){G.st.un=n;sbMir(n,G.st.sec);save();sbPublish().catch(()=>{});return}sbClr();unMode='new';unOpen('Your farmer name was not found. Please choose a name.')}catch(e){}return}unMode='new';unOpen()}
+async function sbInit(){if(VISIT)return;sbRestore();if(G.st.un&&G.st.sec){try{const n=await sbRpc('farm_login',{p_username:G.st.un,p_secret:G.st.sec});if(n){G.st.un=n;sbMir(n,G.st.sec);save();sbPublish().catch(()=>{});return}sbClr();unMode='new';unOpen('Your farmer name was not found. Please choose a name.')}catch(e){}return}unMode='new';unOpen()}
 {let n=0;const w=setInterval(()=>{const l=document.querySelector('#ld,#load');if((l&&l.offsetParent!==null&&getComputedStyle(l).display!=='none')&&++n<90)return;clearInterval(w);sbInit()},500)}
 var lastIn=performance.now();['pointerdown','keydown','wheel'].forEach(v=>addEventListener(v,()=>{lastIn=performance.now()},true));
 setInterval(()=>{if(G.st.un&&T.done&&!document.hidden&&performance.now()-lastIn<180000)sbPublish().catch(()=>{})},30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.st.un&&performance.now()-lastIn<180000)sbPublish(true).catch(()=>{})});
 let LBT='cash';const LBC={cash:['Richest','cash',v=>'$'+Number(v).toLocaleString()],rating:['Best farm','rating',v=>Number(v).toLocaleString()],robots:['Most drones','robots',v=>v]};
-function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un)+'</b>. Tap a name to see their farm stats. <a href="#" data-a="1">Show my recovery code</a></p><button class="btn" data-h="1">Show my farm: '+(G.st.hid?'Off':'On')+'</button><p id="lbac"></p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><p id="lbup" style="color:var(--mut)"></p><div id="lbl"></div>';$('lbw').classList.add('open');lbLoad()}
+function lbOpen(){if(!G.st.un){sbInit();return}$('lbc').innerHTML='<h2>Leaderboard <button class="btn sq" data-x="1" style="height:34px;width:34px;margin:0"><i class="si">'+ic('close')+'</i></button></h2><p>Playing as <b>'+sbEsc(G.st.un)+'</b>. Tap a name to see their farm stats. <a href="#" data-a="1">Show my recovery code</a></p><button class="btn" data-h="1">Show my farm: '+(G.st.hid?'Off':'On')+'</button><p id="lbac"></p><div class="seg" id="lbt">'+Object.keys(LBC).map(k=>'<button data-t="'+k+'" class="'+(k===LBT?'on':'')+'">'+LBC[k][0]+'</button>').join('')+'</div><p id="lbme"></p><p id="lbup" style="color:var(--mut)"></p><button class="btn" data-r="1">Visit a random farm</button><input id="lbq" placeholder="Search players" autocomplete="off" style="width:100%;margin:8px 0"><div id="lbl"></div>';const q=$('lbq');q.value=LBQ;q.oninput=()=>{LBQ=q.value.trim().toLowerCase();lbFilter()};q.onkeydown=e=>e.stopPropagation();$('lbw').classList.add('open');lbLoad()}
 async function lbLoad(silent){const col=LBC[LBT][1],fm=LBC[LBT][2],L=$('lbl');if(!L)return;if(!silent)L.innerHTML='<p>Loading...</p>';
  try{await sbPublish().catch(()=>{});let rows=await sbRest('farms?select=username,cash,rating,rank,robots,islands&order='+col+'.desc,username.asc&limit=50');const mine=(G.st.un||'').toLowerCase(),me=sbSnap();
   rows=rows.map(r=>r.username.toLowerCase()===mine?Object.assign({},r,{cash:me.p_cash,rating:me.p_rating,rank:me.p_rank,robots:me.p_robots,islands:me.p_islands}):r).sort((a,b)=>(b[col]-a[col])||a.username.localeCompare(b.username));
-  L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(r.username.toLowerCase()===mine?' me':'')+'" data-u="'+sbEsc(r.username)+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';
+  L.innerHTML=rows.map((r,i)=>'<button class="lbr'+(r.username.toLowerCase()===mine?' me':'')+'" data-u="'+sbEsc(r.username)+'"><span class="lbn">'+(i+1)+'</span><span class="lbu">'+sbEsc(r.username)+'</span><b>'+fm(r[col])+'</b></button>').join('')||'<p>No farms yet. Be the first!</p>';lbFilter();
   const rr=await sbRest('farms?select=username&'+col+'=gt.'+me['p_'+col]+'&limit=1',{prefer:'count=exact',raw:1}),tot=+((rr.headers.get('content-range')||'').split('/')[1]);if(tot>=0&&$('lbme'))$('lbme').innerHTML=G.st.hid?'<b>Your farm is hidden from others.</b>':'Your position: <b>#'+(tot+1)+'</b>';
   if($('lbup'))$('lbup').textContent=rows.length+' players | updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
  catch(e){if(!silent)L.innerHTML='<p>Could not load the leaderboard. Check your connection.</p>'}}
 setInterval(()=>{if($('lbw').classList.contains('open')&&$('lbl')&&!document.hidden)lbLoad(true)},15000);
 async function lbView(name){const c=$('lbc');c.innerHTML='<p>Loading farm...</p>';
  try{const r=(await sbRest('farms?username=eq.'+encodeURIComponent(name)+'&select=username,cash,rating,rank,robots,islands,updated_at'))[0];if(!r)throw 0;const R=(a,b)=>'<div class="mrow"><span>'+a+'</span><b>'+b+'</b></div>',m=Math.max(0,Math.round((Date.now()-new Date(r.updated_at))/60000)),ag=m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
-  c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+'<button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
+  c.innerHTML='<h2>'+sbEsc(r.username)+'\'s farm</h2>'+R('Rank',RK[r.rank|0]?RK[r.rank|0][1]:'-')+R('Cash','$'+Number(r.cash).toLocaleString())+R('Farm rating',Number(r.rating).toLocaleString())+R('Drones',r.robots)+R('Islands',r.islands)+R('Last active',ag)+'<button class="btn primary" data-v="'+sbEsc(r.username)+'" style="width:100%;justify-content:center;margin-top:10px">Visit farm</button><button class="btn" data-b="1" style="width:100%;justify-content:center;margin-top:10px">Back to leaderboard</button>'}
  catch(e){c.innerHTML='<p>Could not load this farm.</p><button class="btn" data-b="1" style="width:100%;justify-content:center">Back</button>'}}
-$('lbw').onclick=e=>{if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}
+$('lbw').onclick=e=>{const vb=e.target.closest('[data-v]');if(vb){visitFarm(vb.dataset.v);return}
+ if(e.target.closest('[data-r]')){const l=[...document.querySelectorAll('#lbl .lbr:not(.me)')];if(l.length)visitFarm(l[(Math.random()*l.length)|0].dataset.u);else toast('No other farms yet');return}
+ if(e.target.id==='lbw'||e.target.closest('[data-x]')){$('lbw').classList.remove('open');return}
  if(e.target.closest('[data-h]')){const h=!G.st.hid;sbRpc('farm_set_hidden',{p_username:G.st.un,p_secret:G.st.sec,p_hidden:h}).then(ok=>{if(ok){G.st.hid=h;save();toast(h?'Your farm is now hidden from others':'Your farm is now shown on the leaderboard');lbOpen()}else toast('Could not change it')}).catch(()=>toast('Could not reach the server'));return}
  if(e.target.closest('[data-a]')){e.preventDefault();$('lbac').innerHTML='Recovery code: <b>'+sbEsc(G.st.sec||'')+'</b>';return}
  const t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]');if(e.target.closest('[data-b]')){lbOpen();return}

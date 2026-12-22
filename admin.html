@@ -12,7 +12,7 @@ button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;backgrou
 <h1>Isolated Farm - Dev Panel</h1>
 <div id="login"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"><div class="row"><button class="p" id="go">Open</button></div><p id="err" style="color:#a82a14"></p></div>
 <div id="app" style="display:none">
- <div class="row tabs"><button data-s="new" class="on">New</button><button data-s="fixed">Fixed</button><button data-s="">All</button><button data-s="players">Players</button></div>
+ <div class="row tabs"><button data-s="new" class="on">New</button><button data-s="fixed">Fixed</button><button data-s="">All</button><button data-s="players">Players</button><button data-s="flags">Flags</button></div>
  <div class="row"><button class="p" id="all">Copy all shown (to paste to Claude)</button><button id="rf">Refresh</button><button id="out">Log out</button></div>
  <div id="st"></div><div id="list"></div>
 </div>
@@ -56,7 +56,7 @@ async function pAct(b,c){const u=c.dataset.u,a=b.dataset.a,p=P.find(x=>x.usernam
  else if(a==='ban'){const h=c.querySelector('.dur').value;if(!confirm('Ban '+u+'?'))return;await rpc('admin_ban',{...k,p_hours:h?+h:null,p_reason:c.querySelector('.why').value})}
  else if(a==='unban')await rpc('admin_unban',k);
  await loadP();$('st').textContent='Done. '+$('st').textContent}
-async function load(){if(tab==='players'){try{if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&$('app').style.display!=='none')return;await loadP()}catch(e){$('err').textContent='Could not reach the server.'}return}try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');pw='';return}
+async function load(){if(tab==='flags'){try{const j=await rpc('admin_flags',{p_key:pw});if(!j.ok){$('st').textContent='Wrong password';return}$('login').style.display='none';$('app').style.display='';R=[];$('st').textContent=j.flags.length+' flags';$('list').innerHTML=j.flags.map(f=>'<div class="card"><b>'+esc(f.username)+'</b><div class="msg">$'+Number(f.old_cash).toLocaleString()+' to $'+Number(f.new_cash).toLocaleString()+'</div><div class="h">'+new Date(f.at).toLocaleString()+'</div></div>').join('')}catch(e){$('st').textContent='Run farm_visit.sql first.'}return}if(tab==='players'){try{if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&$('app').style.display!=='none')return;await loadP()}catch(e){$('err').textContent='Could not reach the server.'}return}try{const j=await rpc('admin_reports',{p_key:pw,p_status:tab||null,p_limit:100});if(!j.ok){$('err').textContent=j.error||'Wrong password';$('login').style.display='';$('app').style.display='none';sessionStorage.removeItem('adm');pw='';return}
  $('login').style.display='none';$('app').style.display='';R=j.reports;draw()}catch(e){$('err').textContent='Could not reach the server.'}}
 $('go').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('adm',pw);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('adm');pw='';location.reload()};
