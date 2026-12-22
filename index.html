@@ -568,7 +568,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='26.27',BILL_T=90;
+const VERSION='26.28',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -1514,7 +1514,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 const clouds=[];for(let i=0;i<7;i++){const g=new THREE.Group(),m=M(0xffffff,{transparent:true,opacity:.7});for(let j=0;j<4;j++){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(1+Math.random()*.7,0),m);o.position.set(j*1.3-2,Math.random()*.5,Math.random()-.5);o.scale.y=.6;g.add(o)}
  g.position.set(-60+Math.random()*120,-8-Math.random()*5,-40+Math.random()*80);g.scale.setScalar(1.4+Math.random());scene.add(g);clouds.push({g,v:.4+Math.random()*.5})}
 let PERF=false;try{const sv=localStorage.getItem('farm-perf');PERF=sv==null?((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4):sv==='1'}catch(e){}
-function applyPerf(){const P=PERF||LOWDEV||LAGL>=3;curPR=LAGL>=5?.45:LAGL>=4?.55:P?(LOWDEV?.85:MOB?1.25:.9):(LAGL>=1?PRMIN:PRMAX);ren.setPixelRatio(curPR);ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=!P&&LAGL<1;LQ=LAGL>=4?.25:LOWDEV?(LAGL>=2?.25:.45):(LAGL>=2?.5:1);scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})});for(const c of clouds)c.g.visible=!P&&LAGL<2;document.body.classList.toggle('perf',P);setT('perft','Performance Mode: '+(PERF?'On':'Off'));setT('lagt','Auto Lag Fix: '+(LAGAUTO?(LAGL?'On (level '+LAGL+')':'On'):'Off'));setT('lvlt','Graphics level: '+LAGL+' of 5 (tap to change)')}
+function applyPerf(){const P=PERF||LOWDEV||LAGL>=3;curPR=LAGL>=5?.45:LAGL>=4?.55:P?(LOWDEV?.85:MOB?1:.9):(LAGL>=1?PRMIN:PRMAX);ren.setPixelRatio(curPR);ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=!P&&LAGL<1;LQ=LAGL>=4?.25:LOWDEV?(LAGL>=2?.25:.45):(LAGL>=2?.5:1);scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})});for(const c of clouds)c.g.visible=!P&&LAGL<2;document.body.classList.toggle('perf',P);setT('perft','Performance Mode: '+(PERF?'On':'Off'));setT('lagt','Auto Lag Fix: '+(LAGAUTO?(LAGL?'On (level '+LAGL+')':'On'):'Off'));setT('lvlt','Graphics level: '+LAGL+' of 5 (tap to change)')}
 $('perfb').onclick=()=>{PERF=!PERF;try{localStorage.setItem('farm-perf',PERF?'1':'0')}catch(e){}applyPerf()};
 $('ultt').textContent='Chromebook mode: '+(()=>{let u=null;try{u=localStorage.getItem('farm-ultra')}catch(e){}return u==null?'Auto'+(LOWDEV?' (on)':' (off)'):u==='1'?'On':'Off'})();$('ultb').onclick=()=>{try{const u=localStorage.getItem('farm-ultra');if(u==null)localStorage.setItem('farm-ultra','1');else if(u==='1')localStorage.setItem('farm-ultra','0');else localStorage.removeItem('farm-ultra')}catch(e){}save();location.reload()};
 $('lagb').onclick=()=>{LAGAUTO=!LAGAUTO;try{localStorage.setItem('farm-lag',LAGAUTO?'1':'0')}catch(e){}if(!LAGAUTO)LAGL=0;lagT=0;lagWarm=0;applyPerf();toast(LAGAUTO?'Auto lag fix on':'Auto lag fix off: full graphics')};
@@ -1634,7 +1634,7 @@ function settle(){if(G.owed>0&&G.cash>=1){const p=Math.min(G.owed,Math.floor(G.c
 function onBot(t,hv){addRobot(t,hv);if(G.lvl.harv+G.lvl.plant+G.lvl.heavy===1){G.bt=BILL_T;toast('Drones are leased: Skyward Drone Leasing bills you every '+BILL_T+' seconds')}if(G.lvl.dock)buildStructs()}
 setInterval(settle,500);
 function sell(au){
- const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price());dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;sfx('sell');G.st.s=1;if(!au)note('sell');
+ const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round((Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price()))*(1+.05*frN()));dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;sfx('sell');G.st.s=1;if(!au)note('sell');
  const a=$('sell').getBoundingClientRect(),b=$('cash').getBoundingClientRect();
  popupXY('+$'+earn,a.left+a.width/2,a.top+a.height+18);
  for(let i=0;i<9;i++){const c=document.createElement('div');c.className='coin';
@@ -2019,7 +2019,11 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'26.27',t:'Menu and Visit Fixes',d:'December 2026',e:[
+const UPD=[{v:'26.28',t:'The Frontier',d:'December 2026',e:[
+ {k:'add',i:'star',n:'Explore the Frontier',s:'Open Explore in the three dot menu to discover five new lands. Each one boosts your sales.'},
+ {k:'add',i:'bolt',n:'Smoother on phones',s:'Lighter graphics in Performance Mode, and less work while menus are open.'},
+ {k:'chg',i:'swap',n:'Menu and loading',s:'The phone menu now has two columns, and returning players load faster.'}]},
+{v:'26.27',t:'Menu and Visit Fixes',d:'December 2026',e:[
  {k:'fix',i:'help',n:'Menu on phones',s:'Icons and text in the three dot menu are centered.'},
  {k:'fix',i:'medal',n:'Farm visits',s:'Random visits only pick farms that are ready. Other farms become ready after their owner next plays.'},
  {k:'chg',i:'swap',n:'Visit labels',s:'The leaderboard marks which farms you can visit.'}]},
@@ -2229,6 +2233,7 @@ function pulse(id){const e=$(id);e.classList.add('pulse');setTimeout(()=>e.class
 function frame(ts){
  requestAnimationFrame(frame);if(ts-lastTs<(LOWDEV||LAGL>=5?31:MOB?(LAGL>=2?22:15):10.5))return;lastTs=ts;const dt=Math.min(clock.getDelta(),.1);
  if(portrait.matches)return;
+ if((MOB||LOWDEV)&&document.querySelector('#lbw.open,#setw.open,#frw.open')&&fc%3){fc++;return}
  fc++;time+=dt;adapt(dt);slice=(act.length>36&&(fAvg>1/46||LAGL>=2))||(MOB&&act.length>100)||(LOWDEV&&act.length>12);SLS=LAGL>=5?8:LAGL>=4?5:LAGL>=3?3:slice?2:1;
  dem=Math.min(1,dem+dt*.007);stepWeather(dt);stepTowers(dt);stepProc(dt);stepFactory(dt);stepWater(dt);stepAssault(dt,time);stepBill(dt);stepBalloon(dt,time);stepCrows(dt,time);bwStep(dt,time);stepLetter(dt,time);fkStep(dt,time);stepEv(dt,time);stepAnimals(dt,time);stepAmb(dt);stepStation(time);stepWind(dt,time);stepTornado(dt,time);stepStormClouds(dt);stepBlizzard(dt);if(LAGL<4){stepBees(dt,time);stepLamps(dt,time);stepAnim(dt,time)}
  const tp=tutHighlights(time);
@@ -2503,6 +2508,19 @@ $('lbw').onclick=e=>{const vb=e.target.closest('[data-v]');if(vb){visitFarm(vb.d
  if(t){LBT=t.dataset.t;lbOpen()}else if(u)lbView(u.dataset.u)};
 $('lbb').onclick=()=>{$('more').classList.remove('open');lbOpen()};
 
+/* ===== Frontier ===== */
+const FRN=[['Windy Meadow',200,2000,0x7fa33a],['Old Orchard',600,12000,0xc9863c],['Crystal Lake',1200,50000,0x5fb4d6],['Ember Ridge',2200,200000,0xb5533a],['Starfall Isle',3500,750000,0x7d6ac8]];
+const frN=()=>Math.min(FRN.length,(G.rb&&G.rb.ex)|0),frG=new THREE.Group();scene.add(frG);
+function frBuild(){while(frG.children.length<frN()){const i=frG.children.length,g=new THREE.Group(),m=(geo,c,y)=>{const q=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));q.position.y=y;g.add(q);return q};
+  m(new THREE.CylinderGeometry(3,2.6,.7,9),FRN[i][3],0);m(new THREE.ConeGeometry(2.6,3,9),0xb89a6a,-1.85).rotation.x=Math.PI;m(new THREE.ConeGeometry(.9,2.2,7),FRN[i][3],1.4);frG.add(g)}
+ const R=DIMS[G.lvl.exp][0]*STEP/2+12;frG.children.forEach((g,i)=>{const a=-2.6+i*.55;g.position.set(Math.cos(a)*(R+(G.lvl.isl?MXX():0)),-1,Math.sin(a)*R)})}
+const frW=document.createElement('div');frW.id='frw';document.body.appendChild(frW);
+function frRender(){const n=frN(),R=rating();frW.innerHTML='<div class="card"><h2>Explore the Frontier</h2><p>Discover lands in order. Each adds +5% to every sale. Now +'+n*5+'%.</p>'+FRN.map((f,i)=>'<div class="frr"><span><b>'+(i>n?'Unknown land':f[0])+'</b><small>'+(i<n?'Discovered':'Rating '+Math.min(R,f[1])+' / '+f[1]+' | $'+f[2].toLocaleString())+'</small></span>'+(i===n?'<button class="btn primary" data-go="1"'+(R<f[1]||G.cash<f[2]?' disabled style="opacity:.5"':'')+'>Explore</button>':'')+'</div>').join('')+'<button class="btn" data-x="1" style="width:100%;justify-content:center">Close</button></div>'}
+frW.onclick=e=>{if(e.target===frW||e.target.closest('[data-x]')){frW.classList.remove('open');return}if(!e.target.closest('[data-go]'))return;const f=FRN[frN()];if(!f||rating()<f[1]||G.cash<f[2])return;G.cash-=f[2];G.rb.ex=frN()+1;sfx('sell');toast('Discovered '+f[0]+'!');frBuild();save();frRender()};
+{const b=document.createElement('button');b.className='btn sq';b.id='frb';b.title='Explore';b.innerHTML='<i class="si">'+ic('expand')+'</i>';$('more').insertBefore(b,$('setb'));b.onclick=()=>{$('more').classList.remove('open');frRender();frW.classList.add('open')}}
+{const c=document.createElement('style');c.textContent='#frw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0004}#frw.open{display:flex}#frw .card{width:min(380px,92vw);max-height:90dvh;overflow:auto;padding:14px;background:#fffdf7}.frr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #8c6c3233}.frr small{display:block;color:#8f856c}.mob #more.open{display:grid;grid-template-columns:1fr 1fr;min-width:min(320px,90vw)}body.perf *{backdrop-filter:none!important}';document.head.appendChild(c)}
+frBuild();setInterval(frBuild,3000);
+
 /* ===== structure hover tips ===== */
 let _sT=0,_sK=null;
 function strAt(e){const n=performance.now();if(n-_sT<70)return _sK;_sT=n;_sK=null;const r=ren.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);
@@ -2755,7 +2773,7 @@ if(window.__ready)window.__ready();
  prog(10,'Loading 3D engine...');
  load(U[0],0,()=>{prog(45,'Loading camera controls...');load(U[1],0,run,fail)},fail);
 })();
-</script><script>(function(){var ld=document.getElementById('ld'),bar=document.getElementById('ldpb'),tx=document.getElementById('ldt'),T=['Tilling the soil','Planting seeds','Charging the robots','Checking the weather','Feeding the drones','Sharpening the plows','Warming up the plane','Polishing the island'],D=30000,t0=performance.now(),k=-1,done=false,sl=document.querySelectorAll('#ld .sl');sl.forEach(function(e){var im=e.querySelector('img'),c=e.querySelector('canvas');function dr(){try{c.width=48;c.height=27;c.getContext('2d').drawImage(im,0,0,48,27)}catch(x){}}if(im.complete)dr();else im.onload=dr});
+</script><script>(function(){var ld=document.getElementById('ld'),bar=document.getElementById('ldpb'),tx=document.getElementById('ldt'),T=['Tilling the soil','Planting seeds','Charging the robots','Checking the weather','Feeding the drones','Sharpening the plows','Warming up the plane','Polishing the island'],D=(function(){try{return localStorage.getItem('farm-user')?8000:30000}catch(e){return 30000}})(),t0=performance.now(),k=-1,done=false,sl=document.querySelectorAll('#ld .sl');sl.forEach(function(e){var im=e.querySelector('img'),c=e.querySelector('canvas');function dr(){try{c.width=48;c.height=27;c.getContext('2d').drawImage(im,0,0,48,27)}catch(x){}}if(im.complete)dr();else im.onload=dr});
 function end(){if(done)return;done=true;ld.classList.add('out');setTimeout(function(){ld.remove()},800)}
 function fs(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||document.fullscreenElement||sessionStorage.getItem('nofs'))return;var e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen().catch(function(){})}
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)try{sessionStorage.setItem('nofs','1')}catch(x){}});
