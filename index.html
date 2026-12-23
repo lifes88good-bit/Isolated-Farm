@@ -568,7 +568,7 @@ icons();
 
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
-const VERSION='27.0',BILL_T=90;
+const VERSION='27.1',BILL_T=90;
 let LAGL=0,LQ=1,LAGAUTO=true;try{LAGAUTO=localStorage.getItem('farm-lag')!=='0'}catch(e){}
 let SLS=1,fc=0,slice=false,fAvg=1/60,drawerOpen=false,manual=false,dem=1;
 const G={cash:0,grain:0,shown:0,gshown:0,tool:'auto',mode:0,rp:0,crop:'wheat',owed:0,bt:BILL_T,lvl:{harv:0,plant:0,speed:0,seed:0,brush:0,market:0,exp:0,disp:0,sun:0,berry:0,corn:0,melon:0,heavy:0,silo:0,spr:0,sbk:0,sprr:0,dock:0,eff:0,wind:0,hive:0,scare:0,comp:0,batt:0,fchg:0,fleet:0,m_wheat:0,m_sun:0,m_berry:0,m_corn:0,m_melon:0},ms:{},st:{}};
@@ -654,7 +654,7 @@ ctl.enableDamping=true;ctl.maxPolarAngle=1.4;ctl.minDistance=10;ctl.maxDistance=
 ctl.mouseButtons={LEFT:-1,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE};
 ctl.touches={ONE:-1,TWO:THREE.TOUCH.DOLLY_PAN};
 const hemi=new THREE.HemisphereLight(0xffffff,0xd8cfc0,.7);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff4e0,.95);sun.position.set(27,54,21);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff4e0,.95);sun.position.set(27,54,21);sun.castShadow=true;sun.shadow.mapSize.setScalar(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?1024:2048);
 const sc=sun.shadow.camera;sc.near=1;sc.far=240;sun.shadow.bias=-.0005;scene.add(sun);
 function setShadow(e){sc.left=sc.bottom=-e;sc.right=sc.top=e;sc.updateProjectionMatrix()}
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85},o||{}));
@@ -1514,7 +1514,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 const clouds=[];for(let i=0;i<7;i++){const g=new THREE.Group(),m=M(0xffffff,{transparent:true,opacity:.7});for(let j=0;j<4;j++){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(1+Math.random()*.7,0),m);o.position.set(j*1.3-2,Math.random()*.5,Math.random()-.5);o.scale.y=.6;g.add(o)}
  g.position.set(-60+Math.random()*120,-8-Math.random()*5,-40+Math.random()*80);g.scale.setScalar(1.4+Math.random());scene.add(g);clouds.push({g,v:.4+Math.random()*.5})}
 let PERF=false;try{const sv=localStorage.getItem('farm-perf');PERF=sv==null?((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4):sv==='1'}catch(e){}
-function applyPerf(){const P=PERF||LOWDEV||LAGL>=3;curPR=LAGL>=5?.45:LAGL>=4?.55:P?(LOWDEV?.85:MOB?1:.9):(LAGL>=1?PRMIN:PRMAX);ren.setPixelRatio(curPR);ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=!P&&LAGL<1;LQ=LAGL>=4?.25:LOWDEV?(LAGL>=2?.25:.45):(LAGL>=2?.5:1);scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})});for(const c of clouds)c.g.visible=!P&&LAGL<2;document.body.classList.toggle('perf',P);setT('perft','Performance Mode: '+(PERF?'On':'Off'));setT('lagt','Auto Lag Fix: '+(LAGAUTO?(LAGL?'On (level '+LAGL+')':'On'):'Off'));setT('lvlt','Graphics level: '+LAGL+' of 5 (tap to change)')}
+function applyPerf(){const P=PERF||LOWDEV||LAGL>=3;curPR=LAGL>=5?.45:LAGL>=4?.55:P?(LOWDEV?.85:MOB?1:.9):(LAGL>=1?PRMIN:PRMAX);ren.setPixelRatio(curPR);ren.setSize(innerWidth,innerHeight);const was=ren.shadowMap.enabled;ren.shadowMap.enabled=!P&&LAGL<1;LQ=LAGL>=4?.25:LOWDEV?(LAGL>=2?.25:.45):(LAGL>=2?.5:1);if(was!==ren.shadowMap.enabled)scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})});for(const c of clouds)c.g.visible=!P&&LAGL<2;document.body.classList.toggle('perf',P);setT('perft','Performance Mode: '+(PERF?'On':'Off'));setT('lagt','Auto Lag Fix: '+(LAGAUTO?(LAGL?'On (level '+LAGL+')':'On'):'Off'));setT('lvlt','Graphics level: '+LAGL+' of 5 (tap to change)')}
 $('perfb').onclick=()=>{PERF=!PERF;try{localStorage.setItem('farm-perf',PERF?'1':'0')}catch(e){}applyPerf()};
 $('ultt').textContent='Chromebook mode: '+(()=>{let u=null;try{u=localStorage.getItem('farm-ultra')}catch(e){}return u==null?'Auto'+(LOWDEV?' (on)':' (off)'):u==='1'?'On':'Off'})();$('ultb').onclick=()=>{try{const u=localStorage.getItem('farm-ultra');if(u==null)localStorage.setItem('farm-ultra','1');else if(u==='1')localStorage.setItem('farm-ultra','0');else localStorage.removeItem('farm-ultra')}catch(e){}save();location.reload()};
 $('lagb').onclick=()=>{LAGAUTO=!LAGAUTO;try{localStorage.setItem('farm-lag',LAGAUTO?'1':'0')}catch(e){}if(!LAGAUTO)LAGL=0;lagT=0;lagWarm=0;applyPerf();toast(LAGAUTO?'Auto lag fix on':'Auto lag fix off: full graphics')};
@@ -1634,7 +1634,7 @@ function settle(){if(G.owed>0&&G.cash>=1){const p=Math.min(G.owed,Math.floor(G.c
 function onBot(t,hv){addRobot(t,hv);if(G.lvl.harv+G.lvl.plant+G.lvl.heavy===1){G.bt=BILL_T;toast('Drones are leased: Skyward Drone Leasing bills you every '+BILL_T+' seconds')}if(G.lvl.dock)buildStructs()}
 setInterval(settle,500);
 function sell(au){
- const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round((Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price()))*(1+.05*frN()));dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;dTick('sales',1);dTick('earn',earn);sfx('sell');G.st.s=1;if(!au)note('sell');
+ const gv=procVal();if(G.grain<=0&&gv<=0)return;const earn=Math.round((Math.round(G.grain*price()*(1+bulk()/100))+Math.round(gv*price())));dem=Math.max(.45,dem-G.grain/(320+90*G.lvl.silo));G.grain=0;sellGoods();G.cash+=earn;G.rb.life+=earn;dTick('sales',1);dTick('earn',earn);sfx('sell');G.st.s=1;if(!au)note('sell');
  const a=$('sell').getBoundingClientRect(),b=$('cash').getBoundingClientRect();
  popupXY('+$'+earn,a.left+a.width/2,a.top+a.height+18);
  for(let i=0;i<9;i++){const c=document.createElement('div');c.className='coin';
@@ -2019,7 +2019,11 @@ $('sset').onclick=toggleSnd;
 setInterval(save,5000);addEventListener('beforeunload',saveNow);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* ===== UPDATE LOG ===== */
-const UPD=[{v:'27.0',t:'The Big Revamp',d:'December 2026',e:[
+const UPD=[{v:'27.1',t:'The Annual Removal',d:'December 2026',e:[
+ {k:'add',i:'star',n:'A living farm',s:'Butterflies, drifting pollen, fireflies and nature sounds that react to you. Hide the seed bar any time.'},
+ {k:'chg',i:'swap',n:'Removed',s:'Factory, Frontier and the drone leasing panel are gone. What you spent is refunded.'},
+ {k:'fix',i:'bolt',n:'Lag and freezes',s:'Lighter shadows on phones and big farms, and fewer pauses when changing graphics.'}]},
+{v:'27.0',t:'The Big Revamp',d:'December 2026',e:[
  {k:'add',i:'star',n:'Daily tasks',s:'Three tasks each day with cash rewards, in the three dot menu.'},
  {k:'chg',i:'swap',n:'New look',s:'Bolder panels and buttons across the game.'},
  {k:'chg',i:'bolt',n:'Drone lease bills removed',s:'Drones no longer charge you. Fleet Contract left the shop.'},
@@ -2273,7 +2277,7 @@ function frame(ts){
   if(tip._t!==tt){tip._t=tt;tip.firstChild.textContent=tt}const wv=Math.round(pr*100);if(tip._w!==wv){tip._w=wv;tip.querySelector('i').style.width=wv+'%'}}
  comboT-=dt;if(comboT<=0)combo=0;{const ce=$('combo'),ct=combo>=3?'Combo x'+combo+'  |  +'+Math.min(50,combo*2)+'% hand harvest':'';if(ce._t!==ct){ce._t=ct;ce.textContent=ct;ce.style.display=ct?'block':'none'}}
  if(rtBot&&(fc&7)===0)$('rtip').innerHTML=botInfoHTML(rtBot);if(drawerOpen&&(fc&15)===0)renderShop();if((fc&15)===7)updateBotBadge();renderBots();panKeys(dt);ctl.update();
- const se=LOWDEV?6:(fAvg>.026||(MOB&&act.length>100))?3:(MOB||fAvg>.019)?2:1;ren.shadowMap.autoUpdate=(fc%se)===0;
+ const se=LOWDEV?6:(fAvg>.026||(MOB&&act.length>100))?3:(MOB||fAvg>.019)?2:1;ren.shadowMap.autoUpdate=(fc%(G.lvl.isl||G.lvl.exp>1?Math.max(se,MOB?8:3):se))===0;
  ren.render(scene,cam)}
 function celebrate(c,why,rw){const C=CROPS[c],rare=['pep','sorc','gourd','beet','srose'].indexOf(c)>=0,old=document.querySelector('.cel');if(old)old.remove();
  const el=document.createElement('div');el.className='cel';
@@ -2514,19 +2518,8 @@ $('lbw').onclick=e=>{const vb=e.target.closest('[data-v]');if(vb){visitFarm(vb.d
  if(t){LBT=t.dataset.t;lbOpen()}else if(u)lbView(u.dataset.u)};
 $('lbb').onclick=()=>{$('more').classList.remove('open');lbOpen()};
 
-/* ===== Frontier ===== */
-const FRN=[['Windy Meadow',200,2000,0x7fa33a],['Old Orchard',600,12000,0xc9863c],['Crystal Lake',1200,50000,0x5fb4d6],['Ember Ridge',2200,200000,0xb5533a],['Starfall Isle',3500,750000,0x7d6ac8]];
-const frN=()=>Math.min(FRN.length,(G.rb&&G.rb.ex)|0),frG=new THREE.Group();scene.add(frG);
-function frDeco(g,i){const add=(geo,c,x,y,z)=>{const q=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));q.position.set(x,y,z);g.add(q)};for(let j=0;j<5;j++){const a=j*1.26+i,x=Math.cos(a)*1.9,z=Math.sin(a)*1.9;add(new THREE.CylinderGeometry(.12,.16,.7,6),0x7a5a32,x,.7,z);add(new THREE.ConeGeometry(.55,1.2,7),j%2?0x4f8a3a:FRN[i][3],x,1.6,z)}}
-function frBuild(){while(frG.children.length<frN()){const i=frG.children.length,g=new THREE.Group(),m=(geo,c,y)=>{const q=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));q.position.y=y;g.add(q);return q};
-  m(new THREE.CylinderGeometry(3,2.6,.7,9),FRN[i][3],0);m(new THREE.ConeGeometry(2.6,3,9),0xb89a6a,-1.85).rotation.x=Math.PI;m(new THREE.ConeGeometry(.9,2.2,7),FRN[i][3],1.4);frDeco(g,i);frG.add(g)}
- const R=DIMS[G.lvl.exp][0]*STEP/2+12;frG.children.forEach((g,i)=>{const a=-2.6+i*.55;g.position.set(Math.cos(a)*(R+(G.lvl.isl?MXX():0)),-1,Math.sin(a)*R)})}
-const frW=document.createElement('div');frW.id='frw';document.body.appendChild(frW);
-function frRender(){const n=frN(),R=rating();frW.innerHTML='<div class="card"><h2>Explore the Frontier</h2><p>Discover lands in order. Each adds +5% to every sale. Now +'+n*5+'%.</p>'+FRN.map((f,i)=>'<div class="frr"><span><b>'+(i>n?'Unknown land':f[0])+'</b><small>'+(i<n?'Discovered':'Rating '+Math.min(R,f[1])+' / '+f[1]+' | $'+f[2].toLocaleString())+'</small></span>'+(i===n?'<button class="btn primary" data-go="1"'+(R<f[1]||G.cash<f[2]?' disabled style="opacity:.5"':'')+'>Explore</button>':'')+'</div>').join('')+'<button class="btn" data-x="1" style="width:100%;justify-content:center">Close</button></div>'}
-frW.onclick=e=>{if(e.target===frW||e.target.closest('[data-x]')){frW.classList.remove('open');return}if(!e.target.closest('[data-go]'))return;const f=FRN[frN()];if(!f||rating()<f[1]||G.cash<f[2])return;G.cash-=f[2];G.rb.ex=frN()+1;sfx('sell');toast('Discovered '+f[0]+'!');frBuild();save();frRender()};
-{const b=document.createElement('button');b.className='btn sq';b.id='frb';b.title='Explore';b.innerHTML='<i class="si">'+ic('expand')+'</i>';$('more').insertBefore(b,$('setb'));b.onclick=()=>{$('more').classList.remove('open');frRender();frW.classList.add('open')}}
-{const c=document.createElement('style');c.textContent='#frw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0004}#frw.open{display:flex}#frw .card{width:min(380px,92vw);max-height:90dvh;overflow:auto;padding:14px;background:#fffdf7}.frr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #8c6c3233}.frr small{display:block;color:#8f856c}.mob #more.open{display:grid;grid-template-columns:1fr 1fr;min-width:min(320px,90vw)}body.perf *{backdrop-filter:none!important}';document.head.appendChild(c)}
-frBuild();setInterval(frBuild,3000);
+{const c=document.createElement('style');c.textContent='.frr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #8c6c3233}.frr small{display:block;color:#8f856c}.mob #more.open{display:grid;grid-template-columns:1fr 1fr;min-width:min(320px,90vw)}body.perf *{backdrop-filter:none!important}';document.head.appendChild(c)}
+
 
 /* ===== v27 revamp ===== */
 {const i=SHOP.findIndex(x=>x.k==='fleet');if(i>=0)SHOP.splice(i,1);G.owed=0;billAmt=()=>0;stepBill=()=>{G.owed=0};
@@ -2548,6 +2541,27 @@ dqW.onclick=e=>{if(e.target===dqW||e.target.closest('[data-x]')){dqW.classList.r
 .btn:active,.tool:active{translate:0 2px}
 .btn.primary{background:linear-gradient(180deg,#8fc24a,#5f8f2c)!important;color:#fff!important;text-shadow:0 1px 1px #0006!important}
 .tool.on{background:linear-gradient(180deg,#ffd75e,#eaa91c)!important;border:2px solid #7a5204!important}`;document.head.appendChild(c)}
+
+/* ===== v27.1 removals ===== */
+if(!VISIT){let back=0;for(const[k,b,m]of[['fact',60000,2.2],['feff',40000,2]]){for(let i=0;i<(G.lvl[k]|0);i++)back+=cost(b,m,i);G.lvl[k]=0}
+ [2000,12000,50000,200000,750000].slice(0,G.rb.ex|0).forEach(v=>back+=v);delete G.rb.ex;if(back){G.cash+=back;save();setTimeout(()=>toast('Refunded $'+back.toLocaleString()+' for removed features'),2000)}buildStructs()}
+for(const k of['fact','feff']){const i=SHOP.findIndex(x=>x.k===k);if(i>=0)SHOP.splice(i,1)}stepFactory=()=>{};
+{const c=document.createElement('style');c.textContent='#fcb,.lease{display:none!important}body.seedoff #crops{visibility:hidden}#seedt{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:15;margin:0;display:none}.photo #seedt,body.visit #seedt{display:none!important}';document.head.appendChild(c);
+ const b=document.createElement('button');b.id='seedt';b.className='btn';document.body.appendChild(b);let off=false;try{off=localStorage.getItem('farm-seedoff')==='1'}catch(e){}
+ const set=()=>{document.body.classList.toggle('seedoff',off);b.textContent=off?'Show seeds':'Hide seeds'};set();b.onclick=()=>{off=!off;try{localStorage.setItem('farm-seedoff',off?'1':'0')}catch(e){}set()};
+ setInterval(()=>{b.style.display=getComputedStyle($('crops')).display==='none'?'none':'block'},500)}
+/* ===== living farm: one draw call of pollen/fireflies, butterflies, synth nature sounds ===== */
+{const N=(MOB||LOWDEV)?40:90,P=new Float32Array(N*3),V=new Float32Array(N*3),geo=new THREE.BufferGeometry(),mat=new THREE.PointsMaterial({color:0xf2b92e,size:.22,transparent:true,opacity:.85,depthWrite:false});
+ const span=()=>DIMS[G.lvl.exp][0]*STEP/2+3,put=i=>{const r=span();P[i*3]=(Math.random()*2-1)*r;P[i*3+1]=.5+Math.random()*4;P[i*3+2]=(Math.random()*2-1)*r};for(let i=0;i<N;i++)put(i);
+ geo.setAttribute('position',new THREE.BufferAttribute(P,3));const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;scene.add(pts);
+ const wg=new THREE.PlaneGeometry(.32,.42),fly=[0xe8743b,0x5aa9e6,0xd66ba0,0xf2c230].map((col,i)=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide});for(const d of[-1,1]){const h=new THREE.Group(),w=new THREE.Mesh(wg,m);w.rotation.x=-Math.PI/2;w.position.x=d*.17;h.add(w);g.add(h)}g.p=i*1.7;g.boost=0;scene.add(g);return g});
+ const ray=new THREE.Raycaster(),hit=new THREE.Vector3(),flat=new THREE.Plane(new THREE.Vector3(0,1,0),-1),nd=new THREE.Vector2();
+ cv.addEventListener('pointerdown',e=>{nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(nd,cam);if(!ray.ray.intersectPlane(flat,hit))return;
+  for(let i=0;i<N;i++){const x=P[i*3]-hit.x,z=P[i*3+2]-hit.z,d=Math.hypot(x,z);if(d<5){V[i*3]=x/(d+.3)*4;V[i*3+1]=2;V[i*3+2]=z/(d+.3)*4}}for(const f of fly)if(Math.hypot(f.position.x-hit.x,f.position.z-hit.z)<7)f.boost=2.5},true);
+ let t=0,snd=4;setInterval(()=>{if(document.hidden)return;t+=.05;const lite=PERF||LAGL>=3,night=new Date().getHours()>=19||new Date().getHours()<6;pts.visible=!lite;mat.color.setHex(night?0xbdf25a:0xf2b92e);
+  if(!lite){for(let i=0;i<N;i++){for(let k=0;k<3;k++){P[i*3+k]+=V[i*3+k]*.05;V[i*3+k]*=.9}P[i*3]+=Math.sin(t+i)*.01+.012;P[i*3+1]+=Math.cos(t*.7+i)*.008;if(P[i*3]>span()||P[i*3+1]>6)put(i)}geo.attributes.position.needsUpdate=true}
+  fly.forEach((f,i)=>{f.visible=!lite&&!night;f.boost=Math.max(0,f.boost-.05);f.p+=.02*(1+f.boost*2);const r=span()*(.45+.12*i);f.position.set(Math.sin(f.p*.7+i)*r,1.6+Math.sin(f.p*3)*.4+f.boost,Math.cos(f.p+i*2)*r*.7);f.rotation.y=f.p;const a=Math.sin(t*(18+f.boost*10)+i)*.9;f.children[0].rotation.z=-a;f.children[1].rotation.z=a});
+  if((snd-=.05)<0){snd=5+Math.random()*7;if(night)for(let i=0;i<4;i++)tone(4200,.05,'sine',.025,i*.09);else{const f=1800+Math.random()*900;tone(f,.09,'sine',.04,0,f*1.3);tone(f*1.1,.12,'sine',.035,.14,f*.85)}}},50)}
 
 /* ===== structure hover tips ===== */
 let _sT=0,_sK=null;
